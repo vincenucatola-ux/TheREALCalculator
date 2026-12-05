@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FSU True Cost Calculator</title>
+<style>
+  /* ── Token System ─────────────────────────────────────────── */
+  :root {
+    --garnet:        #782F40;
+    --garnet-dark:   #5C1F2E;
+    --garnet-light:  #9B3F53;
+    --gold:          #CEB888;
+    --gold-light:    #E8D9B5;
+    --gold-pale:     #F7F2E6;
+    --off-white:     #F7F4EF;
+    --white:         #FFFFFF;
+    --text:          #1A1A1A;
+    --text-muted:    #6B6B6B;
+    --text-light:    #9A9A9A;
+    --border:        #E4DDD5;
+    --shadow-sm:     0 1px 3px rgba(0,0,0,.08);
+    --shadow-md:     0 4px 16px rgba(0,0,0,.10);
+    --shadow-lg:     0 8px 32px rgba(0,0,0,.12);
+    --radius:        6px;
+    --radius-lg:     10px;
+  }
+
+  /* ── Reset ────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── Masthead ─────────────────────────────────────────────── */
+  .masthead {
+    background: var(--garnet);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    border-bottom: 3px solid var(--gold);
+  }
+  .masthead-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+  }
+  .masthead-seal {
+    width: 36px;
+    height: 36px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--garnet);
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+  .masthead-name {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.01em;
+  }
+  .masthead-name span { color: var(--gold); }
+  .masthead-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .masthead-nav a {
+    color: rgba(255,255,255,.75);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    transition: color .15s;
+  }
+  .masthead-nav a:hover { color: var(--gold); }
+
+  /* ── Hero ─────────────────────────────────────────────────── */
+  .hero {
+    background: var(--garnet);
+    padding: 48px 24px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 120%, rgba(206,184,136,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    background: rgba(206,184,136,.2);
+    border: 1px solid rgba(206,184,136,.4);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.15;
+    max-width: 640px;
+    margin: 0 auto 16px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--gold);
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,.70);
+    max-width: 500px;
+    margin: 0 auto 32px;
+    line-height: 1.65;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .hero-stat {
+    text-align: center;
+  }
+  .hero-stat-num {
+    display: block;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .hero-stat-label {
+    display: block;
+    font-size: 11px;
+    color: rgba(255,255,255,.55);
+    margin-top: 4px;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── Main layout ──────────────────────────────────────────── */
+  .main-wrap {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  .calculator-grid {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .calculator-grid { grid-template-columns: 1fr; }
+    .cost-summary-col { order: -1; }
+  }
+
+  /* ── Section headers ──────────────────────────────────────── */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Cards ────────────────────────────────────────────────── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .card-pad { padding: 24px; }
+  .card + .card { margin-top: 20px; }
+
+  .card-header {
+    padding: 16px 24px;
+    background: var(--garnet);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-header-icon {
+    width: 28px;
+    height: 28px;
+    background: rgba(206,184,136,.25);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .card-header h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .card-header p {
+    font-size: 12px;
+    color: rgba(255,255,255,.65);
+    margin-top: 1px;
+  }
+
+  /* ── Form elements ────────────────────────────────────────── */
+  .field-group {
+    display: grid;
+    gap: 16px;
+  }
+  .field-group-2 { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 540px) { .field-group-2 { grid-template-columns: 1fr; } }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+  .field select,
+  .field input[type="number"],
+  .field input[type="text"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+  }
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6B6B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  .field select:focus,
+  .field input:focus {
+    border-color: var(--garnet);
+    box-shadow: 0 0 0 3px rgba(120,47,64,.10);
+  }
+  .field-hint {
+    font-size: 11px;
+    color: var(--text-light);
+    line-height: 1.4;
+  }
+
+  /* ── Toggle chips ─────────────────────────────────────────── */
+  .toggle-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .toggle-chip input { display: none; }
+  .toggle-chip label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all .15s;
+    background: var(--white);
+    user-select: none;
+  }
+  .toggle-chip input:checked + label {
+    background: var(--garnet);
+    border-color: var(--garnet);
+    color: var(--white);
+  }
+  .toggle-chip label:hover { border-color: var(--garnet-light); color: var(--garnet); }
+  .toggle-chip input:checked + label:hover { color: var(--white); }
+
+  /* ── Aid sliders ──────────────────────────────────────────── */
+  .aid-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .aid-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .aid-item:first-child { padding-top: 0; }
+  .aid-label { font-size: 13px; font-weight: 500; color: var(--text); }
+  .aid-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+  .aid-value {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--garnet);
+    text-align: right;
+    white-space: nowrap;
+    min-width: 72px;
+  }
+  .aid-slider {
+    grid-column: 1 / -1;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    outline: none;
+    cursor: pointer;
+  }
+  .aid-slider::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--garnet);
+    border: 2px solid var(--white);
+    box-shadow: 0 1px 4px rgba(0,0,0,.2);
+    cursor: pointer;
+  }
+  .aid-toggle { grid-column: 1 / -1; }
+
+  /* ── Cost summary panel ───────────────────────────────────── */
+  .cost-summary-col { position: sticky; top: 24px; }
+
+  .total-banner {
+    background: var(--garnet);
+    padding: 24px;
+    text-align: center;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .total-label {
+    font-size: 11px;
+    color: rgba(255,255,255,.60);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+  .total-amount {
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .total-period {
+    font-size: 13px;
+    color: rgba(255,255,255,.55);
+    margin-top: 6px;
+  }
+  .total-savings {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(206,184,136,.2);
+    border: 1px solid rgba(206,184,136,.4);
+    border-radius: 20px;
+    padding: 4px 12px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--gold-light);
+    font-weight: 500;
+  }
+
+  .breakdown-body { background: var(--white); border-radius: 0 0 var(--radius-lg) var(--radius-lg); border: 1px solid var(--border); border-top: none; }
+
+  .breakdown-section { border-bottom: 1px solid var(--border); }
+  .breakdown-section:last-child { border-bottom: none; }
+
+  .breakdown-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    gap: 8px;
+    transition: background .1s;
+  }
+  .breakdown-toggle:hover { background: var(--off-white); }
+  .breakdown-toggle-left { display: flex; align-items: center; gap: 10px; }
+  .breakdown-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .icon-tuition { background: rgba(120,47,64,.10); }
+  .icon-living  { background: rgba(206,184,136,.25); }
+  .icon-fees    { background: rgba(26,26,26,.06); }
+  .icon-aid     { background: rgba(60,180,100,.12); }
+
+  .breakdown-toggle-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .breakdown-toggle-sub  { font-size: 11px; color: var(--text-light); }
+  .breakdown-toggle-right { display: flex; align-items: center; gap: 8px; }
+  .breakdown-toggle-amt {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .breakdown-toggle-amt.aid { color: #2E8B57; }
+  .breakdown-caret {
+    width: 16px;
+    height: 16px;
+    color: var(--text-light);
+    transition: transform .2s;
+    flex-shrink: 0;
+  }
+  .breakdown-section.open .breakdown-caret { transform: rotate(180deg); }
+
+  .breakdown-rows {
+    display: none;
+    padding: 0 20px 14px;
+  }
+  .breakdown-section.open .breakdown-rows { display: block; }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 5px 0;
+    font-size: 12.5px;
+    border-bottom: 1px dashed var(--border);
+    gap: 8px;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row-name { color: var(--text-muted); flex: 1; }
+  .breakdown-row-amt { font-weight: 600; color: var(--text); white-space: nowrap; }
+  .breakdown-row-amt.credit { color: #2E8B57; }
+
+  /* ── CTA button ───────────────────────────────────────────── */
+  .btn-primary {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    background: var(--garnet);
+    color: var(--white);
+    border: none;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: background .15s, transform .1s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover { background: var(--garnet-dark); }
+  .btn-primary:active { transform: scale(.99); }
+
+  .btn-secondary {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    background: none;
+    color: var(--garnet);
+    border: 1.5px solid var(--garnet);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: background .15s, color .15s;
+  }
+  .btn-secondary:hover { background: var(--garnet); color: var(--white); }
+
+  /* ── Year breakdown table ─────────────────────────────────── */
+  .year-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .year-table th {
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid var(--border);
+  }
+  .year-table th:not(:first-child) { text-align: right; }
+  .year-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+  }
+  .year-table td:not(:first-child) { text-align: right; font-weight: 500; }
+  .year-table tr:last-child td { border-bottom: none; }
+  .year-table tr.total-row td {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    font-size: 14px;
+    background: var(--gold-pale);
+    border-top: 2px solid var(--gold);
+    color: var(--garnet);
+  }
+  .year-table td.credit { color: #2E8B57; }
+
+  /* ── Misc ─────────────────────────────────────────────────── */
+  .divider { margin: 28px 0; border: none; border-top: 1px solid var(--border); }
+  .note-box {
+    background: var(--gold-pale);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 12px 16px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+  .note-box strong { color: var(--text); }
+
+  .summary-actions { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+
+  .per-year-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 20px;
+    background: var(--off-white);
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+  }
+  .per-year-row strong { color: var(--text); font-weight: 600; }
+
+  /* ── Footer ───────────────────────────────────────────────── */
+  footer {
+    background: var(--garnet-dark);
+    padding: 28px 24px;
+    text-align: center;
+  }
+  footer p { font-size: 12px; color: rgba(255,255,255,.45); line-height: 1.6; max-width: 600px; margin: 0 auto; }
+  footer a { color: var(--gold); text-decoration: none; }
+
+  /* ── Transitions ──────────────────────────────────────────── */
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Masthead -->
+<header class="masthead">
+  <a class="masthead-brand" href="#">
+    <div class="masthead-seal">FSU</div>
+    <span class="masthead-name">Florida State <span>University</span></span>
+  </a>
+  <nav class="masthead-nav">
+    <a href="https://financialaid.fsu.edu" target="_blank">Financial Aid</a>
+    <a href="https://controller.vpfa.fsu.edu/bursar/tuition-fees" target="_blank">Bursar</a>
+    <a href="https://housing.fsu.edu" target="_blank">Housing</a>
+  </nav>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-eyebrow">Fall 2026 — Spring 2027 Rates</div>
+  <h1>Know Your <em>True Cost</em><br>Before You Enroll</h1>
+  <p class="hero-sub">An itemized breakdown of every dollar — tuition, fees, housing, meals, and financial aid — for your specific FSU degree program.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="hero-stat-num">$215.55</span>
+      <span class="hero-stat-label">per credit hr (Main Campus)</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">$180.49</span>
+      <span class="hero-stat-label">per credit hr (Panama City / Online)</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">120</span>
+      <span class="hero-stat-label">typical credit hours to graduate</span>
+    </div>
+  </div>
+</section>
+
+<!-- Main Calculator -->
+<div class="main-wrap">
+  <div class="calculator-grid">
+
+    <!-- Left column: inputs -->
+    <div class="inputs-col">
+
+      <!-- Student Profile -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">🎓</div>
+          <div>
+            <h2>Student Profile</h2>
+            <p>Your program, campus, and status</p>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="field-group">
+            <div class="field">
+              <label>Major / Program</label>
+              <select id="major">
+                <option value="standard">Standard Undergraduate (120 hrs)</option>
+                <option value="engineering">Engineering (128 hrs)</option>
+                <option value="nursing">Nursing (BSN, 124 hrs)</option>
+                <option value="music">Music (128 hrs)</option>
+                <option value="architecture">Architecture (170 hrs)</option>
+                <option value="law">Law (JD)</option>
+              </select>
+            </div>
+            <div class="field-group field-group-2">
+              <div class="field">
+                <label>Campus</label>
+                <select id="campus">
+                  <option value="main">Tallahassee (Main)</option>
+                  <option value="pc">Panama City</option>
+                  <option value="sarasota">Sarasota</option>
+                  <option value="distance">Distance / Online</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Residency</label>
+                <select id="residency">
+                  <option value="in">Florida Resident</option>
+                  <option value="out">Out-of-State</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group field-group-2">
+              <div class="field">
+                <label>Credit hours / semester</label>
+                <input type="number" id="credits" value="15" min="1" max="20">
+                <span class="field-hint">Full-time = 12–18 hrs</span>
+              </div>
+              <div class="field">
+                <label>Years to plan</label>
+                <select id="years">
+                  <option value="1">1 year</option>
+                  <option value="2">2 years</option>
+                  <option value="3">3 years</option>
+                  <option value="4" selected>4 years</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Living Situation -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">🏠</div>
+          <div>
+            <h2>Housing &amp; Meals</h2>
+            <p>Where you'll live and how you'll eat</p>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="field-group">
+            <div class="field">
+              <label>Housing situation</label>
+              <div class="toggle-group">
+                <div class="toggle-chip">
+                  <input type="radio" name="housing" id="h_oncampus" value="oncampus" checked>
+                  <label for="h_oncampus">On-campus</label>
+                </div>
+                <div class="toggle-chip">
+                  <input type="radio" name="housing" id="h_offcampus" value="offcampus">
+                  <label for="h_offcampus">Off-campus</label>
+                </div>
+                <div class="toggle-chip">
+                  <input type="radio" name="housing" id="h_family" value="family">
+                  <label for="h_family">With family</label>
+                </div>
+              </div>
+            </div>
+            <div class="field" id="room-field">
+              <label>On-campus room type</label>
+              <select id="room">
+                <option value="2250">Standard Double — $2,250/sem</option>
+                <option value="2650">Single — $2,650/sem</option>
+                <option value="2900">Suite / Degraff — $2,900/sem</option>
+                <option value="3200">Landis / Gilchrist — $3,200/sem</option>
+              </select>
+            </div>
+            <div class="field" id="offcampus-field" style="display:none;">
+              <label>Monthly rent</label>
+              <input type="number" id="rent" value="800" min="0">
+              <span class="field-hint">Average off-campus near FSU: $700–$1,200/mo</span>
+            </div>
+            <div class="field">
+              <label>Meal plan</label>
+              <select id="mealplan">
+                <option value="3025">Open Access + $600 Dining — $3,025/sem</option>
+                <option value="2925">Open Access + $450 Dining — $2,925/sem</option>
+                <option value="2775">Open Access + $250 Dining — $2,775/sem</option>
+                <option value="2735">Weekly 14 — $2,735/sem</option>
+                <option value="2300">Weekly 10 — $2,300/sem</option>
+                <option value="1700">Renegade 100 — $1,700/sem</option>
+                <option value="0">No meal plan</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Costs -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">📚</div>
+          <div>
+            <h2>Additional Costs</h2>
+            <p>Books, transportation, personal expenses</p>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="field-group">
+            <div class="field-group field-group-2">
+              <div class="field">
+                <label>Books &amp; supplies / sem</label>
+                <input type="number" id="books" value="600" min="0">
+                <span class="field-hint">FSU average: $400–$800</span>
+              </div>
+              <div class="field">
+                <label>Personal / miscellaneous / sem</label>
+                <input type="number" id="personal" value="400" min="0">
+              </div>
+            </div>
+            <div class="field">
+              <label>Transportation / month</label>
+              <input type="number" id="transport" value="150" min="0">
+              <span class="field-hint">Includes SpartanCard bus access via Transportation Access Fee</span>
+            </div>
+            <div class="field">
+              <label>Extra fees applicable to your program</label>
+              <div class="toggle-group">
+                <div class="toggle-chip">
+                  <input type="checkbox" id="lab_fee" value="250">
+                  <label for="lab_fee">Lab courses (+$250)</label>
+                </div>
+                <div class="toggle-chip">
+                  <input type="checkbox" id="language_fee" value="400">
+                  <label for="language_fee">Language req (+$400)</label>
+                </div>
+                <div class="toggle-chip">
+                  <input type="checkbox" id="grad_school" value="1200">
+                  <label for="grad_school">Grad school years</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Financial Aid -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">💰</div>
+          <div>
+            <h2>Financial Aid &amp; Scholarships</h2>
+            <p>Adjust to match your award letter</p>
+          </div>
+        </div>
+        <div class="card-pad">
+          <div class="aid-item">
+            <div>
+              <div class="aid-label">Bright Futures (Academic Scholars)</div>
+              <div class="aid-sub">100% tuition + fees for FL residents with 3.5 GPA / 1290 SAT</div>
+            </div>
+            <div class="aid-value" id="bf-display">$0</div>
+            <div class="aid-toggle">
+              <div class="toggle-group">
+                <div class="toggle-chip">
+                  <input type="radio" name="bf" id="bf_none" value="0" checked>
+                  <label for="bf_none">None</label>
+                </div>
+                <div class="toggle-chip">
+                  <input type="radio" name="bf" id="bf_75" value="75">
+                  <label for="bf_75">75% (Medallion)</label>
+                </div>
+                <div class="toggle-chip">
+                  <input type="radio" name="bf" id="bf_100" value="100">
+                  <label for="bf_100">100% (Academic)</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="aid-item">
+            <div>
+              <div class="aid-label">Florida Prepaid Plan</div>
+              <div class="aid-sub">Applied as a fixed credit per semester</div>
+            </div>
+            <div class="aid-value" id="prepaid-display">$0</div>
+            <input type="range" class="aid-slider" id="prepaid" min="0" max="8000" step="100" value="0">
+          </div>
+          <div class="aid-item">
+            <div>
+              <div class="aid-label">Pell Grant</div>
+              <div class="aid-sub">Federal need-based, up to $7,395 / year</div>
+            </div>
+            <div class="aid-value" id="pell-display">$0</div>
+            <input type="range" class="aid-slider" id="pell" min="0" max="7395" step="100" value="0">
+          </div>
+          <div class="aid-item">
+            <div>
+              <div class="aid-label">Institutional / Merit Scholarship</div>
+              <div class="aid-sub">FSU President's Scholarship, departmental awards, etc.</div>
+            </div>
+            <div class="aid-value" id="merit-display">$0</div>
+            <input type="range" class="aid-slider" id="merit" min="0" max="20000" step="250" value="0">
+          </div>
+          <div class="aid-item">
+            <div>
+              <div class="aid-label">Other Aid (loans, work-study, outside scholarships)</div>
+              <div class="aid-sub">Include subsidized/unsubsidized loans if accepted</div>
+            </div>
+            <div class="aid-value" id="other-display">$0</div>
+            <input type="range" class="aid-slider" id="other-aid" min="0" max="20000" step="250" value="0">
+          </div>
+        </div>
+      </div>
+
+      <!-- Year-by-Year Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-icon">📊</div>
+          <div>
+            <h2>Year-by-Year Projection</h2>
+            <p>Estimated out-of-pocket cost per academic year</p>
+          </div>
+        </div>
+        <div class="card-pad" style="padding:0;">
+          <table class="year-table">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Gross Cost</th>
+                <th>Aid</th>
+                <th>Net Cost</th>
+              </tr>
+            </thead>
+            <tbody id="year-table-body">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="note-box" style="margin-top:20px;">
+        <strong>Disclaimer:</strong> This calculator uses official FSU-2.024 tuition and fee schedule rates (Fall 2026 / Spring 2027) and published housing/dining figures. Estimates are for planning purposes only. Contact the <a href="https://financialaid.fsu.edu" target="_blank" style="color:var(--garnet);">FSU Office of Financial Aid</a> and the <a href="https://controller.vpfa.fsu.edu/bursar" target="_blank" style="color:var(--garnet);">Bursar</a> for official cost of attendance figures.
+      </div>
+
+    </div><!-- /inputs-col -->
+
+    <!-- Right column: summary -->
+    <div class="cost-summary-col">
+      <div class="total-banner">
+        <div class="total-label">Estimated Net Cost</div>
+        <div class="total-amount" id="total-display">$0</div>
+        <div class="total-period" id="total-period">for 4 years</div>
+        <div class="total-savings" id="total-savings-banner" style="display:none;">
+          <span>✦</span> <span id="savings-text"></span> in aid applied
+        </div>
+      </div>
+
+      <div class="breakdown-body">
+        <div class="per-year-row">
+          <span>Per academic year</span>
+          <strong id="per-year-display">—</strong>
+        </div>
+        <div class="per-year-row" style="border-top:none;">
+          <span>Per semester</span>
+          <strong id="per-sem-display">—</strong>
+        </div>
+
+        <!-- Tuition accordion -->
+        <div class="breakdown-section open">
+          <button class="breakdown-toggle" onclick="toggleSection(this)">
+            <div class="breakdown-toggle-left">
+              <div class="breakdown-icon icon-tuition">📖</div>
+              <div>
+                <div class="breakdown-toggle-name">Tuition &amp; Fees</div>
+                <div class="breakdown-toggle-sub">Per credit hour × hours per year</div>
+              </div>
+            </div>
+            <div class="breakdown-toggle-right">
+              <span class="breakdown-toggle-amt" id="bd-tuition">$0</span>
+              <svg class="breakdown-caret" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </button>
+          <div class="breakdown-rows" id="rows-tuition"></div>
+        </div>
+
+        <!-- Housing accordion -->
+        <div class="breakdown-section">
+          <button class="breakdown-toggle" onclick="toggleSection(this)">
+            <div class="breakdown-toggle-left">
+              <div class="breakdown-icon icon-living">🏠</div>
+              <div>
+                <div class="breakdown-toggle-name">Housing &amp; Meals</div>
+                <div class="breakdown-toggle-sub">Room and board, annual</div>
+              </div>
+            </div>
+            <div class="breakdown-toggle-right">
+              <span class="breakdown-toggle-amt" id="bd-housing">$0</span>
+              <svg class="breakdown-caret" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </button>
+          <div class="breakdown-rows" id="rows-housing"></div>
+        </div>
+
+        <!-- Other costs accordion -->
+        <div class="breakdown-section">
+          <button class="breakdown-toggle" onclick="toggleSection(this)">
+            <div class="breakdown-toggle-left">
+              <div class="breakdown-icon icon-fees">📋</div>
+              <div>
+                <div class="breakdown-toggle-name">Books &amp; Living Costs</div>
+                <div class="breakdown-toggle-sub">Books, personal, transportation</div>
+              </div>
+            </div>
+            <div class="breakdown-toggle-right">
+              <span class="breakdown-toggle-amt" id="bd-other">$0</span>
+              <svg class="breakdown-caret" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </button>
+          <div class="breakdown-rows" id="rows-other"></div>
+        </div>
+
+        <!-- Aid accordion -->
+        <div class="breakdown-section">
+          <button class="breakdown-toggle" onclick="toggleSection(this)">
+            <div class="breakdown-toggle-left">
+              <div class="breakdown-icon icon-aid">✦</div>
+              <div>
+                <div class="breakdown-toggle-name">Financial Aid</div>
+                <div class="breakdown-toggle-sub">Grants, scholarships &amp; prepaid</div>
+              </div>
+            </div>
+            <div class="breakdown-toggle-right">
+              <span class="breakdown-toggle-amt aid" id="bd-aid">−$0</span>
+              <svg class="breakdown-caret" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+          </button>
+          <div class="breakdown-rows" id="rows-aid"></div>
+        </div>
+
+        <div class="summary-actions">
+          <button class="btn-primary" onclick="window.print()">Download / Print Estimate</button>
+          <button class="btn-secondary" onclick="copyShareLink()">Copy Share Link</button>
+        </div>
+      </div>
+    </div><!-- /cost-summary-col -->
+
+  </div><!-- /calculator-grid -->
+</div><!-- /main-wrap -->
+
+<footer>
+  <p>Built using official <strong style="color:rgba(255,255,255,.65)">FSU-2.024</strong> Tuition &amp; Fee Schedule — Fall 2026, Spring 2027 &amp; Summer 2027. Rate source: <a href="https://regulations.fsu.edu/regulations/fsu-2024" target="_blank">regulations.fsu.edu</a>. Housing rates from FSU Housing. For official cost of attendance, contact the <a href="https://financialaid.fsu.edu" target="_blank">Office of Financial Aid</a>.</p>
+</footer>
+
+<script>
+// ── Fee data from FSU-2.024 ───────────────────────────────────
+const RATES = {
+  main:     { pch: 215.55, semFlat: 20.00 },
+  pc:       { pch: 180.49, semFlat: 0 },
+  sarasota: { pch: 182.30, semFlat: 0 },
+  distance: { pch: 180.49, semFlat: 0 },
+};
+
+const FEE_BREAKDOWN_MAIN = [
+  { name: 'Tuition',                       amt: 105.07 },
+  { name: 'Tuition Differential',          amt: 49.59  },
+  { name: 'Student Financial Aid Fee',     amt: 5.25   },
+  { name: 'Capital Improvement Trust Fund',amt: 4.76   },
+  { name: 'Athletics Fee',                 amt: 7.90   },
+  { name: 'Activity & Service Fee',        amt: 12.86  },
+  { name: 'Student Health Fee',            amt: 13.97  },
+  { name: 'Transportation Access Fee',     amt: 8.90   },
+  { name: 'Student Facility Use Fee (PCH)',amt: 2.00   },
+  { name: 'Technology Fee',                amt: 5.25   },
+];
+
+const OOS_SURCHARGE = { main: 609.07, pc: 609.07, sarasota: 609.07, distance: 609.07 };
+const OOS_FA_FEE    = { main: 30.45,  pc: 30.45,  sarasota: 30.45,  distance: 30.45  };
+
+// ── Helpers ───────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+const fmtD = n => '$' + n.toFixed(2);
+
+function toggleSection(btn) {
+  btn.closest('.breakdown-section').classList.toggle('open');
+}
+
+function setRows(id, rows) {
+  const el = $(id);
+  el.innerHTML = rows.map(r =>
+    `<div class="breakdown-row">
+      <span class="breakdown-row-name">${r.name}</span>
+      <span class="breakdown-row-amt${r.credit?' credit':''}">${r.credit?'−':''}${fmt(r.amt)}</span>
+    </div>`
+  ).join('');
+}
+
+// ── Main calc ─────────────────────────────────────────────────
+function calc() {
+  const campus    = $('campus').value;
+  const residency = $('residency').value;
+  const credits   = Math.max(0, +$('credits').value || 15);
+  const years     = +$('years').value;
+  const housing   = document.querySelector('input[name=housing]:checked').value;
+  const roomCost  = housing === 'oncampus' ? +$('room').value : 0;
+  const rent      = housing === 'offcampus' ? +$('rent').value * 10 : 0; // 10 months
+  const mealCost  = +$('mealplan').value;
+  const books     = +$('books').value;
+  const personal  = +$('personal').value;
+  const transport = +$('transport').value * 10; // 10 months
+  const labFee    = $('lab_fee').checked   ? +$('lab_fee').value   : 0;
+  const langFee   = $('language_fee').checked ? +$('language_fee').value : 0;
+
+  // Per-credit-hour rate
+  const rate = RATES[campus];
+  let pch = rate.pch;
+  if (residency === 'out') pch += OOS_SURCHARGE[campus] + OOS_FA_FEE[campus];
+
+  // Annual tuition cost (2 semesters × credits + 2 flat fees)
+  const tuitionAnnual = pch * credits * 2 + rate.semFlat * 2;
+
+  // Housing annual
+  const housingAnnual = housing === 'oncampus'
+    ? (roomCost * 2) + (mealCost * 2)
+    : housing === 'offcampus'
+    ? rent + mealCost * 2
+    : mealCost * 2; // family = just meals if opted in
+
+  // Other annual
+  const otherAnnual = books * 2 + personal * 2 + transport + labFee + langFee;
+
+  // Aid — annual
+  const bfPct = +document.querySelector('input[name=bf]:checked').value / 100;
+  const baseTuitionForBF = RATES[campus].pch * credits * 2; // BF covers base pch, not OOS
+  const bfAid    = bfPct * baseTuitionForBF;
+  const prepaid  = +$('prepaid').value;
+  const pell     = +$('pell').value;
+  const merit    = +$('merit').value;
+  const otherAid = +$('other-aid').value;
+  const totalAidAnnual = bfAid + prepaid + pell + merit + otherAid;
+
+  const grossAnnual = tuitionAnnual + housingAnnual + otherAnnual;
+  const netAnnual   = Math.max(0, grossAnnual - totalAidAnnual);
+  const totalNet    = netAnnual * years;
+  const totalGross  = grossAnnual * years;
+  const totalAid    = totalAidAnnual * years;
+
+  // ── Update display ──────────────────────────────────────────
+  $('total-display').textContent = fmt(totalNet);
+  $('total-period').textContent  = `for ${years} year${years>1?'s':''}`;
+  $('per-year-display').textContent = fmt(netAnnual);
+  $('per-sem-display').textContent  = fmt(netAnnual / 2);
+
+  if (totalAid > 0) {
+    $('total-savings-banner').style.display = 'inline-flex';
+    $('savings-text').textContent = fmt(totalAid);
+  } else {
+    $('total-savings-banner').style.display = 'none';
+  }
+
+  // Category totals
+  $('bd-tuition').textContent = fmt(tuitionAnnual);
+  $('bd-housing').textContent = fmt(housingAnnual);
+  $('bd-other').textContent   = fmt(otherAnnual);
+  $('bd-aid').textContent     = `−${fmt(totalAidAnnual)}`;
+
+  // Tuition rows
+  const feeRows = FEE_BREAKDOWN_MAIN.map(f => ({
+    name: f.name + ' × ' + (credits*2) + ' hrs',
+    amt: f.amt * credits * 2
+  }));
+  if (residency === 'out') {
+    feeRows.push({ name: 'Out-of-State Fee × ' + (credits*2) + ' hrs', amt: OOS_SURCHARGE[campus] * credits * 2 });
+    feeRows.push({ name: 'Out-of-State FA Fee × ' + (credits*2) + ' hrs', amt: OOS_FA_FEE[campus] * credits * 2 });
+  }
+  if (rate.semFlat > 0) feeRows.push({ name: 'Student Facility Use Fee (flat × 2)', amt: rate.semFlat * 2 });
+  setRows('rows-tuition', feeRows);
+
+  // Housing rows
+  const housingRows = [];
+  if (housing === 'oncampus') {
+    housingRows.push({ name: 'Room (on-campus) × 2 semesters', amt: roomCost * 2 });
+    if (mealCost > 0) housingRows.push({ name: 'Meal plan × 2 semesters', amt: mealCost * 2 });
+  } else if (housing === 'offcampus') {
+    housingRows.push({ name: 'Rent (off-campus) × 10 months', amt: rent });
+    if (mealCost > 0) housingRows.push({ name: 'Meal plan × 2 semesters', amt: mealCost * 2 });
+  } else {
+    if (mealCost > 0) housingRows.push({ name: 'Meal plan × 2 semesters', amt: mealCost * 2 });
+    else housingRows.push({ name: 'Living with family — no housing cost', amt: 0 });
+  }
+  setRows('rows-housing', housingRows);
+
+  // Other rows
+  const otherRows = [
+    { name: 'Books & supplies × 2 semesters', amt: books * 2 },
+    { name: 'Personal / miscellaneous × 2 semesters', amt: personal * 2 },
+    { name: 'Transportation × 10 months', amt: transport },
+  ];
+  if (labFee)  otherRows.push({ name: 'Lab course fees (est.)', amt: labFee });
+  if (langFee) otherRows.push({ name: 'Language requirement', amt: langFee });
+  setRows('rows-other', otherRows);
+
+  // Aid rows
+  const aidRows = [];
+  if (bfAid > 0)    aidRows.push({ name: 'Bright Futures Scholarship', amt: bfAid,    credit: true });
+  if (prepaid > 0)  aidRows.push({ name: 'Florida Prepaid Plan', amt: prepaid,         credit: true });
+  if (pell > 0)     aidRows.push({ name: 'Federal Pell Grant', amt: pell,              credit: true });
+  if (merit > 0)    aidRows.push({ name: 'Institutional / Merit Award', amt: merit,    credit: true });
+  if (otherAid > 0) aidRows.push({ name: 'Other Aid (loans, work-study)', amt: otherAid, credit: true });
+  if (aidRows.length === 0) aidRows.push({ name: 'No aid entered', amt: 0 });
+  setRows('rows-aid', aidRows);
+
+  // ── Year-by-year table ──────────────────────────────────────
+  const tbody = $('year-table-body');
+  tbody.innerHTML = '';
+  let cumNet = 0;
+  for (let y = 1; y <= years; y++) {
+    const gross = grossAnnual;
+    const aid   = totalAidAnnual;
+    const net   = Math.max(0, gross - aid);
+    cumNet += net;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>Year ${y}</td>
+      <td>${fmt(gross)}</td>
+      <td class="credit">−${fmt(aid)}</td>
+      <td>${fmt(net)}</td>`;
+    tbody.appendChild(tr);
+  }
+  const totRow = document.createElement('tr');
+  totRow.className = 'total-row';
+  totRow.innerHTML = `
+    <td>Total (${years} yr)</td>
+    <td>${fmt(totalGross)}</td>
+    <td class="credit">−${fmt(totalAid)}</td>
+    <td>${fmt(totalNet)}</td>`;
+  tbody.appendChild(totRow);
+
+  // ── Aid slider displays ─────────────────────────────────────
+  $('bf-display').textContent      = fmt(bfAid);
+  $('prepaid-display').textContent  = fmt(+$('prepaid').value);
+  $('pell-display').textContent     = fmt(+$('pell').value);
+  $('merit-display').textContent    = fmt(+$('merit').value);
+  $('other-display').textContent    = fmt(+$('other-aid').value);
+}
+
+// ── Housing toggle visibility ─────────────────────────────────
+function updateHousingVisibility() {
+  const v = document.querySelector('input[name=housing]:checked').value;
+  $('room-field').style.display      = v === 'oncampus'  ? '' : 'none';
+  $('offcampus-field').style.display = v === 'offcampus' ? '' : 'none';
+}
+
+// ── Share link ────────────────────────────────────────────────
+function copyShareLink() {
+  const p = new URLSearchParams({
+    major:    $('major').value,
+    campus:   $('campus').value,
+    res:      $('residency').value,
+    creds:    $('credits').value,
+    years:    $('years').value,
+    housing:  document.querySelector('input[name=housing]:checked').value,
+    room:     $('room').value,
+    rent:     $('rent').value,
+    meal:     $('mealplan').value,
+    books:    $('books').value,
+    personal: $('personal').value,
+    transport:$('transport').value,
+    bf:       document.querySelector('input[name=bf]:checked').value,
+    prepaid:  $('prepaid').value,
+    pell:     $('pell').value,
+    merit:    $('merit').value,
+    other:    $('other-aid').value,
+  });
+  const url = window.location.href.split('?')[0] + '?' + p.toString();
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.querySelector('.btn-secondary');
+    const orig = btn.textContent;
+    btn.textContent = 'Link copied!';
+    setTimeout(() => { btn.textContent = orig; }, 2000);
+  });
+}
+
+// ── URL param restore ─────────────────────────────────────────
+function restoreFromURL() {
+  const p = new URLSearchParams(window.location.search);
+  if (!p.has('campus')) return;
+  const setVal = (id, val) => { const el = $(id); if (el && val) el.value = val; };
+  setVal('major',     p.get('major'));
+  setVal('campus',    p.get('campus'));
+  setVal('residency', p.get('res'));
+  setVal('credits',   p.get('creds'));
+  setVal('years',     p.get('years'));
+  const h = p.get('housing');
+  if (h) { const el = document.querySelector(`input[name=housing][value="${h}"]`); if (el) el.checked = true; }
+  setVal('room',      p.get('room'));
+  setVal('rent',      p.get('rent'));
+  setVal('mealplan',  p.get('meal'));
+  setVal('books',     p.get('books'));
+  setVal('personal',  p.get('personal'));
+  setVal('transport', p.get('transport'));
+  const bf = p.get('bf');
+  if (bf) { const el = document.querySelector(`input[name=bf][value="${bf}"]`); if (el) el.checked = true; }
+  setVal('prepaid',   p.get('prepaid'));
+  setVal('pell',      p.get('pell'));
+  setVal('merit',     p.get('merit'));
+  setVal('other-aid', p.get('other'));
+}
+
+// ── Event wiring ──────────────────────────────────────────────
+document.querySelectorAll('select, input').forEach(el => {
+  el.addEventListener('change', () => { updateHousingVisibility(); calc(); });
+  if (el.type === 'number' || el.type === 'range') {
+    el.addEventListener('input', () => { updateHousingVisibility(); calc(); });
+  }
+});
+
+restoreFromURL();
+updateHousingVisibility();
+calc();
+</script>
+</body>
+</html>
