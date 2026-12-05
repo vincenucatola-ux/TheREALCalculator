@@ -1,1289 +1,616 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FSU True Cost Calculator</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FSU True Cost</title>
+<meta name="description" content="An itemized estimate of what a Florida State degree costs: every 2026–27 per-credit fee, your residence hall, your meal plan and your aid, semester by semester until you graduate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
-  /* ── Token System ─────────────────────────────────────────── */
-  :root {
-    --garnet:        #782F40;
-    --garnet-dark:   #5C1F2E;
-    --garnet-light:  #9B3F53;
-    --gold:          #CEB888;
-    --gold-light:    #E8D9B5;
-    --gold-pale:     #F7F2E6;
-    --off-white:     #F7F4EF;
-    --white:         #FFFFFF;
-    --text:          #1A1A1A;
-    --text-muted:    #6B6B6B;
-    --text-light:    #9A9A9A;
-    --border:        #E4DDD5;
-    --shadow-sm:     0 1px 3px rgba(0,0,0,.08);
-    --shadow-md:     0 4px 16px rgba(0,0,0,.10);
-    --shadow-lg:     0 8px 32px rgba(0,0,0,.12);
-    --radius:        6px;
-    --radius-lg:     10px;
-  }
-
-  /* ── Reset ────────────────────────────────────────────────── */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-    background: var(--off-white);
-    color: var(--text);
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  /* ── Masthead ─────────────────────────────────────────────── */
-  .masthead {
-    background: var(--garnet);
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 52px;
-    border-bottom: 3px solid var(--gold);
-  }
-  .masthead-brand {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    text-decoration: none;
-  }
-  .masthead-seal {
-    width: 36px;
-    height: 36px;
-    background: var(--gold);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: Georgia, 'Times New Roman', serif;
-    font-weight: 700;
-    font-size: 13px;
-    color: var(--garnet);
-    letter-spacing: -0.5px;
-    flex-shrink: 0;
-  }
-  .masthead-name {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--white);
-    letter-spacing: 0.01em;
-  }
-  .masthead-name span { color: var(--gold); }
-  .masthead-nav {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-  .masthead-nav a {
-    color: rgba(255,255,255,.75);
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    transition: color .15s;
-  }
-  .masthead-nav a:hover { color: var(--gold); }
-
-  /* ── Hero ─────────────────────────────────────────────────── */
-  .hero {
-    background: var(--garnet);
-    padding: 48px 24px 56px;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-  }
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse 80% 60% at 50% 120%, rgba(206,184,136,.12) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  .hero-eyebrow {
-    display: inline-block;
-    background: rgba(206,184,136,.2);
-    border: 1px solid rgba(206,184,136,.4);
-    color: var(--gold-light);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    padding: 4px 12px;
-    border-radius: 20px;
-    margin-bottom: 20px;
-    text-transform: uppercase;
-  }
-  .hero h1 {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(28px, 5vw, 46px);
-    font-weight: 700;
-    color: var(--white);
-    line-height: 1.15;
-    max-width: 640px;
-    margin: 0 auto 16px;
-  }
-  .hero h1 em {
-    font-style: normal;
-    color: var(--gold);
-  }
-  .hero-sub {
-    font-size: 15px;
-    color: rgba(255,255,255,.70);
-    max-width: 500px;
-    margin: 0 auto 32px;
-    line-height: 1.65;
-  }
-  .hero-stats {
-    display: flex;
-    justify-content: center;
-    gap: 32px;
-    flex-wrap: wrap;
-  }
-  .hero-stat {
-    text-align: center;
-  }
-  .hero-stat-num {
-    display: block;
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 26px;
-    font-weight: 700;
-    color: var(--gold);
-    line-height: 1;
-  }
-  .hero-stat-label {
-    display: block;
-    font-size: 11px;
-    color: rgba(255,255,255,.55);
-    margin-top: 4px;
-    letter-spacing: 0.03em;
-  }
-
-  /* ── Main layout ──────────────────────────────────────────── */
-  .main-wrap {
-    max-width: 1140px;
-    margin: 0 auto;
-    padding: 40px 24px 80px;
-  }
-  .calculator-grid {
-    display: grid;
-    grid-template-columns: 1fr 400px;
-    gap: 28px;
-    align-items: start;
-  }
-  @media (max-width: 860px) {
-    .calculator-grid { grid-template-columns: 1fr; }
-    .cost-summary-col { order: -1; }
-  }
-
-  /* ── Section headers ──────────────────────────────────────── */
-  .section-header {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .section-title {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .section-rule {
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
-
-  /* ── Cards ────────────────────────────────────────────────── */
-  .card {
-    background: var(--white);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
-  }
-  .card-pad { padding: 24px; }
-  .card + .card { margin-top: 20px; }
-
-  .card-header {
-    padding: 16px 24px;
-    background: var(--garnet);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .card-header-icon {
-    width: 28px;
-    height: 28px;
-    background: rgba(206,184,136,.25);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    flex-shrink: 0;
-  }
-  .card-header h2 {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--white);
-  }
-  .card-header p {
-    font-size: 12px;
-    color: rgba(255,255,255,.65);
-    margin-top: 1px;
-  }
-
-  /* ── Form elements ────────────────────────────────────────── */
-  .field-group {
-    display: grid;
-    gap: 16px;
-  }
-  .field-group-2 { grid-template-columns: 1fr 1fr; }
-  @media (max-width: 540px) { .field-group-2 { grid-template-columns: 1fr; } }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .field label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 0.02em;
-  }
-  .field select,
-  .field input[type="number"],
-  .field input[type="text"] {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 100%;
-    padding: 9px 12px;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    font-size: 14px;
-    font-family: inherit;
-    color: var(--text);
-    background: var(--white);
-    transition: border-color .15s, box-shadow .15s;
-    outline: none;
-  }
-  .field select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6B6B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    padding-right: 32px;
-  }
-  .field select:focus,
-  .field input:focus {
-    border-color: var(--garnet);
-    box-shadow: 0 0 0 3px rgba(120,47,64,.10);
-  }
-  .field-hint {
-    font-size: 11px;
-    color: var(--text-light);
-    line-height: 1.4;
-  }
-
-  /* ── Toggle chips ─────────────────────────────────────────── */
-  .toggle-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 2px;
-  }
-  .toggle-chip input { display: none; }
-  .toggle-chip label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: all .15s;
-    background: var(--white);
-    user-select: none;
-  }
-  .toggle-chip input:checked + label {
-    background: var(--garnet);
-    border-color: var(--garnet);
-    color: var(--white);
-  }
-  .toggle-chip label:hover { border-color: var(--garnet-light); color: var(--garnet); }
-  .toggle-chip input:checked + label:hover { color: var(--white); }
-
-  /* ── Aid sliders ──────────────────────────────────────────── */
-  .aid-item {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 10px 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .aid-item:last-child { border-bottom: none; padding-bottom: 0; }
-  .aid-item:first-child { padding-top: 0; }
-  .aid-label { font-size: 13px; font-weight: 500; color: var(--text); }
-  .aid-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
-  .aid-value {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--garnet);
-    text-align: right;
-    white-space: nowrap;
-    min-width: 72px;
-  }
-  .aid-slider {
-    grid-column: 1 / -1;
-    appearance: none;
-    -webkit-appearance: none;
-    width: 100%;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--border);
-    outline: none;
-    cursor: pointer;
-  }
-  .aid-slider::-webkit-slider-thumb {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--garnet);
-    border: 2px solid var(--white);
-    box-shadow: 0 1px 4px rgba(0,0,0,.2);
-    cursor: pointer;
-  }
-  .aid-toggle { grid-column: 1 / -1; }
-
-  /* ── Cost summary panel ───────────────────────────────────── */
-  .cost-summary-col { position: sticky; top: 24px; }
-
-  .total-banner {
-    background: var(--garnet);
-    padding: 24px;
-    text-align: center;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  }
-  .total-label {
-    font-size: 11px;
-    color: rgba(255,255,255,.60);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 6px;
-  }
-  .total-amount {
-    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
-    font-size: 44px;
-    font-weight: 700;
-    color: var(--white);
-    line-height: 1;
-    letter-spacing: -0.02em;
-  }
-  .total-period {
-    font-size: 13px;
-    color: rgba(255,255,255,.55);
-    margin-top: 6px;
-  }
-  .total-savings {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: rgba(206,184,136,.2);
-    border: 1px solid rgba(206,184,136,.4);
-    border-radius: 20px;
-    padding: 4px 12px;
-    margin-top: 12px;
-    font-size: 12px;
-    color: var(--gold-light);
-    font-weight: 500;
-  }
-
-  .breakdown-body { background: var(--white); border-radius: 0 0 var(--radius-lg) var(--radius-lg); border: 1px solid var(--border); border-top: none; }
-
-  .breakdown-section { border-bottom: 1px solid var(--border); }
-  .breakdown-section:last-child { border-bottom: none; }
-
-  .breakdown-toggle {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 20px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-align: left;
-    gap: 8px;
-    transition: background .1s;
-  }
-  .breakdown-toggle:hover { background: var(--off-white); }
-  .breakdown-toggle-left { display: flex; align-items: center; gap: 10px; }
-  .breakdown-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    flex-shrink: 0;
-  }
-  .icon-tuition { background: rgba(120,47,64,.10); }
-  .icon-living  { background: rgba(206,184,136,.25); }
-  .icon-fees    { background: rgba(26,26,26,.06); }
-  .icon-aid     { background: rgba(60,180,100,.12); }
-
-  .breakdown-toggle-name { font-size: 13px; font-weight: 600; color: var(--text); }
-  .breakdown-toggle-sub  { font-size: 11px; color: var(--text-light); }
-  .breakdown-toggle-right { display: flex; align-items: center; gap: 8px; }
-  .breakdown-toggle-amt {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text);
-    white-space: nowrap;
-  }
-  .breakdown-toggle-amt.aid { color: #2E8B57; }
-  .breakdown-caret {
-    width: 16px;
-    height: 16px;
-    color: var(--text-light);
-    transition: transform .2s;
-    flex-shrink: 0;
-  }
-  .breakdown-section.open .breakdown-caret { transform: rotate(180deg); }
-
-  .breakdown-rows {
-    display: none;
-    padding: 0 20px 14px;
-  }
-  .breakdown-section.open .breakdown-rows { display: block; }
-
-  .breakdown-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 5px 0;
-    font-size: 12.5px;
-    border-bottom: 1px dashed var(--border);
-    gap: 8px;
-  }
-  .breakdown-row:last-child { border-bottom: none; }
-  .breakdown-row-name { color: var(--text-muted); flex: 1; }
-  .breakdown-row-amt { font-weight: 600; color: var(--text); white-space: nowrap; }
-  .breakdown-row-amt.credit { color: #2E8B57; }
-
-  /* ── CTA button ───────────────────────────────────────────── */
-  .btn-primary {
-    display: block;
-    width: 100%;
-    padding: 13px;
-    background: var(--garnet);
-    color: var(--white);
-    border: none;
-    border-radius: var(--radius);
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: center;
-    text-decoration: none;
-    transition: background .15s, transform .1s;
-    letter-spacing: 0.01em;
-  }
-  .btn-primary:hover { background: var(--garnet-dark); }
-  .btn-primary:active { transform: scale(.99); }
-
-  .btn-secondary {
-    display: block;
-    width: 100%;
-    padding: 11px;
-    background: none;
-    color: var(--garnet);
-    border: 1.5px solid var(--garnet);
-    border-radius: var(--radius);
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    text-align: center;
-    transition: background .15s, color .15s;
-  }
-  .btn-secondary:hover { background: var(--garnet); color: var(--white); }
-
-  /* ── Year breakdown table ─────────────────────────────────── */
-  .year-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    margin-top: 4px;
-  }
-  .year-table th {
-    text-align: left;
-    padding: 8px 10px;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 0.03em;
-    border-bottom: 1px solid var(--border);
-  }
-  .year-table th:not(:first-child) { text-align: right; }
-  .year-table td {
-    padding: 9px 10px;
-    border-bottom: 1px solid var(--border);
-    color: var(--text);
-    vertical-align: top;
-  }
-  .year-table td:not(:first-child) { text-align: right; font-weight: 500; }
-  .year-table tr:last-child td { border-bottom: none; }
-  .year-table tr.total-row td {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-weight: 700;
-    font-size: 14px;
-    background: var(--gold-pale);
-    border-top: 2px solid var(--gold);
-    color: var(--garnet);
-  }
-  .year-table td.credit { color: #2E8B57; }
-
-  /* ── Misc ─────────────────────────────────────────────────── */
-  .divider { margin: 28px 0; border: none; border-top: 1px solid var(--border); }
-  .note-box {
-    background: var(--gold-pale);
-    border-left: 3px solid var(--gold);
-    border-radius: 0 var(--radius) var(--radius) 0;
-    padding: 12px 16px;
-    font-size: 12.5px;
-    color: var(--text-muted);
-    line-height: 1.55;
-  }
-  .note-box strong { color: var(--text); }
-
-  .summary-actions { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
-
-  .per-year-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px 20px;
-    background: var(--off-white);
-    font-size: 12px;
-    color: var(--text-muted);
-    border-top: 1px solid var(--border);
-  }
-  .per-year-row strong { color: var(--text); font-weight: 600; }
-
-  /* ── Footer ───────────────────────────────────────────────── */
-  footer {
-    background: var(--garnet-dark);
-    padding: 28px 24px;
-    text-align: center;
-  }
-  footer p { font-size: 12px; color: rgba(255,255,255,.45); line-height: 1.6; max-width: 600px; margin: 0 auto; }
-  footer a { color: var(--gold); text-decoration: none; }
-
-  /* ── Transitions ──────────────────────────────────────────── */
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
-  }
+/* VOICE: plain and exact, a bursar's statement written for the student instead of the bursar
+   IDEA: the FSU account statement, itemized the way the real bill never is
+   PICTURE: the live statement: net price large, a garnet bar of where it goes, gold for what aid covers
+   COLOUR and TYPE: garnet leads, gold marks aid, white ground; Source Serif 4 for headings, Public Sans for every word and number
+   LAYOUT: garnet masthead, one calm form column beside a sticky statement; year table and the per-credit bill below */
+:root{color-scheme:light dark;
+  --garnet:#782F40;--garnet-deep:#5A2230;--gold:#CEB888;
+  --bg:light-dark(#ffffff,#161616);--wash:light-dark(#f5f3f1,#1e1d1c);--card:light-dark(#ffffff,#201f1e);
+  --ink:light-dark(#232120,#ecebe8);--mute:light-dark(#625d59,#aaa49e);--line:light-dark(#e2ddd8,#363331);
+  --g-ink:light-dark(#782F40,#e4a9b6);--a-ink:light-dark(#7a6125,#dcc898);--a-bg:light-dark(#f8f2e3,#2a2518);
+  --c1:light-dark(#4a1b27,#f0d9de);--c2:light-dark(#782F40,#d9a3af);--c3:light-dark(#a3586a,#b76f80);--c4:light-dark(#cd96a3,#8f4658);--c5:light-dark(#ead1d7,#5e2937)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:700;text-wrap:balance;margin:0;line-height:1.1}
+a{color:var(--g-ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- Masthead -->
-<header class="masthead">
-  <a class="masthead-brand" href="#">
-    <div class="masthead-seal">FSU</div>
-    <span class="masthead-name">Florida State <span>University</span></span>
-  </a>
-  <nav class="masthead-nav">
-    <a href="https://financialaid.fsu.edu" target="_blank">Financial Aid</a>
-    <a href="https://controller.vpfa.fsu.edu/bursar/tuition-fees" target="_blank">Bursar</a>
-    <a href="https://housing.fsu.edu" target="_blank">Housing</a>
-  </nav>
+<style>
+.mast{background:var(--garnet);color:#fff;border-bottom:4px solid var(--gold)}
+.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:baseline;gap:12px;color:#fff;text-decoration:none}
+.brand b{font:700 24px/1 "Source Serif 4",Georgia,serif}
+.brand span{font-size:14px;color:var(--gold)}
+.mast nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.mast nav a{color:#fff;opacity:.85;text-decoration:none;font-size:14px;white-space:nowrap;font-weight:500;padding:6px 0}
+.mast nav a:hover{opacity:1;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
+.intro{padding-block:clamp(28px,4vw,48px) clamp(20px,3vw,32px)}
+.intro h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;max-width:780px}
+.intro p{max-width:62ch;color:var(--mute);font-size:17px;margin:14px 0 0}
+</style>
+<header class="mast">
+  <div class="wrap">
+    <a class="brand" href="./"><b>True Cost</b><span>for Florida State students</span></a>
+    <nav aria-label="Official FSU pages">
+      <a href="https://tuition.fsu.edu/tuition-and-fees">Tuition and fees</a>
+      <a href="https://studentfinance.fsu.edu">Student finance</a>
+      <a href="https://housing.fsu.edu/explore-housing/money-and-finances/rental-rates">Housing rates</a>
+      <a href="https://seminoledining.mydininghub.com">Dining plans</a>
+    </nav>
+  </div>
 </header>
 
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-eyebrow">Fall 2026 — Spring 2027 Rates</div>
-  <h1>Know Your <em>True Cost</em><br>Before You Enroll</h1>
-  <p class="hero-sub">An itemized breakdown of every dollar — tuition, fees, housing, meals, and financial aid — for your specific FSU degree program.</p>
-  <div class="hero-stats">
-    <div class="hero-stat">
-      <span class="hero-stat-num">$215.55</span>
-      <span class="hero-stat-label">per credit hr (Main Campus)</span>
+<div class="wrap intro">
+  <h1>What a Florida State degree will really cost you</h1>
+  <p>Every per-credit fee on the 2026–27 schedule, your hall, your meal plan and your aid, added up term by term until you graduate.</p>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(20px,3vw,40px);align-items:start;padding-bottom:56px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.stmt{order:-1}}
+.sec{border-top:1px solid var(--line);padding:28px 0 8px}
+.sec:first-child{border-top:0;padding-top:4px}
+.sec h2{font-size:24px;margin-bottom:6px}
+.sec>p.lead{color:var(--mute);margin:0 0 18px;max-width:60ch;font-size:15px}
+.f{margin:0 0 20px;padding:0;border:0}
+.f>label,.f>legend{display:block;font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 18px}
+input[type=number],select{width:100%;min-height:46px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-variant-numeric:tabular-nums}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+input[type=number]:hover,select:hover{border-color:var(--mute)}
+input[type=number]:focus,select:focus{border-color:var(--garnet);outline:3px solid color-mix(in srgb,var(--garnet) 22%,transparent);outline-offset:0}
+.money{position:relative}
+.money::before{content:"$";position:absolute;left:12px;top:12px;color:var(--mute)}
+.money input{padding-left:24px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-weight:500;font-size:15px;transition:background .15s,border-color .15s}
+.seg label:hover{border-color:var(--garnet)}
+.seg input:checked+label{background:var(--garnet);border-color:var(--garnet);color:#fff}
+.seg input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+.seg input:disabled+label{opacity:.4;cursor:not-allowed}
+.range{display:flex;align-items:center;gap:16px}
+.range input{flex:1;accent-color:var(--garnet);height:44px}
+.range output{font-weight:700;font-size:20px;min-width:5.5ch;text-align:right}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:15px;padding:6px 0;min-height:44px}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--garnet);flex:none}
+.note{font-size:14px;color:var(--mute);background:var(--wash);border-radius:8px;padding:10px 14px;margin:-6px 0 18px}
+.meals{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.meal input{position:absolute;opacity:0;width:1px;height:1px}
+.meal label{display:block;height:100%;border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;background:var(--card);transition:border-color .15s,box-shadow .15s}
+.meal label:hover{border-color:var(--garnet)}
+.meal b{display:block;font-size:16px}
+.meal small{display:block;color:var(--mute);font-size:13px;line-height:1.45;margin-top:2px}
+.meal .p{display:block;font-weight:700;font-size:18px;margin-top:10px}
+.meal .p em{font-style:normal;font-weight:500;font-size:13px;color:var(--mute)}
+.meal input:checked+label{border-color:var(--garnet);box-shadow:inset 0 0 0 1px var(--garnet);background:color-mix(in srgb,var(--garnet) 5%,var(--card))}
+.meal input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+<main class="wrap grid" id="top">
+<form id="f" autocomplete="off" onsubmit="return false">
+
+  <section class="sec" aria-labelledby="h-prog">
+    <h2 id="h-prog">Your program</h2>
+    <p class="lead">Your major sets the hours you need. Your pace and campus set the price of each one.</p>
+    <div class="f">
+      <label for="major">Major</label>
+      <select id="major" name="major"><option value="">Loading majors…</option></select>
+      <div class="hint" id="majorHint"></div>
     </div>
-    <div class="hero-stat">
-      <span class="hero-stat-num">$180.49</span>
-      <span class="hero-stat-label">per credit hr (Panama City / Online)</span>
+    <div class="row">
+      <div class="f">
+        <label for="hours">Hours to graduate</label>
+        <input type="number" id="hours" name="hours" min="1" max="200" value="120" inputmode="numeric">
+      </div>
+      <div class="f">
+        <label for="earned">Credits you already have</label>
+        <input type="number" id="earned" name="earned" min="0" max="200" value="0" inputmode="numeric">
+        <div class="hint">AP, IB, AICE or dual enrollment</div>
+      </div>
     </div>
-    <div class="hero-stat">
-      <span class="hero-stat-num">120</span>
-      <span class="hero-stat-label">typical credit hours to graduate</span>
+    <fieldset class="f">
+      <legend>Residency</legend>
+      <div class="seg">
+        <input type="radio" name="res" id="res-fl" value="fl" checked><label for="res-fl">Florida resident</label>
+        <input type="radio" name="res" id="res-oos" value="oos"><label for="res-oos">Out of state</label>
+      </div>
+    </fieldset>
+    <fieldset class="f">
+      <legend>Campus</legend>
+      <div class="seg">
+        <input type="radio" name="campus" id="c-main" value="main" checked><label for="c-main">Tallahassee</label>
+        <input type="radio" name="campus" id="c-pc" value="pc"><label for="c-pc">Panama City</label>
+        <input type="radio" name="campus" id="c-on" value="online"><label for="c-on">Online</label>
+      </div>
+    </fieldset>
+    <div class="f">
+      <label for="load">Credits per fall and spring term</label>
+      <div class="range"><input type="range" id="load" name="load" min="12" max="18" step="1" value="15"><output id="loadOut" for="load">15</output></div>
+      <div class="hint">12 is the full-time minimum. 15 finishes 120 hours in four years.</div>
+    </div>
+    <fieldset class="f">
+      <legend>Summer classes</legend>
+      <div class="seg">
+        <input type="radio" name="summer" id="s0" value="0" checked><label for="s0">None</label>
+        <input type="radio" name="summer" id="s6" value="6"><label for="s6">6 credits</label>
+        <input type="radio" name="summer" id="s9" value="9"><label for="s9">9 credits</label>
+        <input type="radio" name="summer" id="s12" value="12"><label for="s12">12 credits</label>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="sec" aria-labelledby="h-home">
+    <h2 id="h-home">Where you'll live</h2>
+    <p class="lead">Most students spend their first year in a hall and move out after. Plan both.</p>
+    <fieldset class="f">
+      <legend>First year</legend>
+      <div class="seg">
+        <input type="radio" name="h1" id="h1-hall" value="hall" checked><label for="h1-hall">Residence hall</label>
+        <input type="radio" name="h1" id="h1-off" value="off"><label for="h1-off">Off campus</label>
+        <input type="radio" name="h1" id="h1-home" value="home"><label for="h1-home">At home</label>
+      </div>
+    </fieldset>
+    <fieldset class="f">
+      <legend>After first year</legend>
+      <div class="seg">
+        <input type="radio" name="h2" id="h2-same" value="same"><label for="h2-same">Stay put</label>
+        <input type="radio" name="h2" id="h2-off" value="off" checked><label for="h2-off">Move off campus</label>
+        <input type="radio" name="h2" id="h2-hall" value="hall"><label for="h2-hall">Residence hall</label>
+        <input type="radio" name="h2" id="h2-home" value="home"><label for="h2-home">Live at home</label>
+      </div>
+    </fieldset>
+    <div class="f" id="hallBox">
+      <label for="room">Hall and room type</label>
+      <select id="room" name="room"></select>
+      <div class="hint">2026–27 FSU Housing rates per person, per semester. Utilities and RESNet internet included.</div>
+    </div>
+    <div id="offBox">
+      <div class="row">
+        <div class="f"><label for="rent">Rent per month</label><div class="money"><input type="number" id="rent" name="rent" min="0" step="25" value="800" inputmode="numeric"></div></div>
+        <div class="f"><label for="util">Utilities and internet per month</label><div class="money"><input type="number" id="util" name="util" min="0" step="10" value="120" inputmode="numeric"></div></div>
+        <div class="f"><label for="lease">Months on the lease</label><input type="number" id="lease" name="lease" min="1" max="12" value="12" inputmode="numeric"><div class="hint">Most Tallahassee leases run 12 months, so you pay rent over summer too.</div></div>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" id="esc" name="esc" checked><span>Raise housing, dining and rent 4.5% a year<span class="hint" style="display:block;margin:0">FSU hall rates rose about 4.5% from 2025–26 to 2026–27. Tuition is held flat.</span></span></label>
+  </section>
+
+  <section class="sec" aria-labelledby="h-food">
+    <h2 id="h-food">Food</h2>
+    <fieldset class="f" id="mealBox">
+      <legend>Meal plan for hall years</legend>
+      <div class="meals" id="meals"></div>
+      <div class="hint">Seminole Dining prices for the full fall and spring contract. Halls don't require a plan.</div>
+    </fieldset>
+    <div class="row">
+      <div class="f" id="extraBox"><label for="extra">Food beyond the plan, per month</label><div class="money"><input type="number" id="extra" name="extra" min="0" step="10" value="75" inputmode="numeric"></div></div>
+      <div class="f" id="grocBox"><label for="groc">Groceries and eating out, per month</label><div class="money"><input type="number" id="groc" name="groc" min="0" step="10" value="350" inputmode="numeric"></div><div class="hint">For years off campus or at home</div></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-day">
+    <h2 id="h-day">Books and everyday costs</h2>
+    <div class="row">
+      <div class="f"><label for="books">Books and supplies per year</label><div class="money"><input type="number" id="books" name="books" min="0" step="50" value="800" inputmode="numeric"></div></div>
+      <div class="f"><label for="lab">Lab and course fees per year</label><div class="money"><input type="number" id="lab" name="lab" min="0" step="10" value="100" inputmode="numeric"></div><div class="hint">Most FSU lab and materials fees run $19 to $160 a course</div></div>
+      <div class="f"><label for="trans">Transportation per month</label><div class="money"><input type="number" id="trans" name="trans" min="0" step="10" value="75" inputmode="numeric"></div><div class="hint">StarMetro is already in your fees</div></div>
+      <div class="f"><label for="pers">Personal spending per month</label><div class="money"><input type="number" id="pers" name="pers" min="0" step="10" value="150" inputmode="numeric"></div></div>
+      <div class="f"><label for="ins">Health insurance per year</label><div class="money"><input type="number" id="ins" name="ins" min="0" step="50" value="0" inputmode="numeric"></div><div class="hint">Leave at $0 if a family plan covers you</div></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-aid">
+    <h2 id="h-aid">Aid and scholarships</h2>
+    <p class="lead">Enter what's on your award letter. Grants and scholarships lower your price. Loans don't, so they're kept separate.</p>
+    <fieldset class="f">
+      <legend>Bright Futures</legend>
+      <div class="seg">
+        <input type="radio" name="bf" id="bf-no" value="none" checked><label for="bf-no">None</label>
+        <input type="radio" name="bf" id="bf-fms" value="fms"><label for="bf-fms">Medallion (75%)</label>
+        <input type="radio" name="bf" id="bf-fas" value="fas"><label for="bf-fas">Academic (100%)</label>
+      </div>
+      <div class="hint" id="bfHint">Paid per credit hour for up to 120 hours, at least 6 credits a term.</div>
+    </fieldset>
+    <div class="row">
+      <div class="f">
+        <label for="pp">Florida Prepaid plan</label>
+        <select id="pp" name="pp">
+          <option value="none">None</option>
+          <option value="4yr">4-Year University Plan (120 hours)</option>
+          <option value="1yr">1-Year University Plan (30 hours each)</option>
+        </select>
+      </div>
+      <div class="f" id="ppnBox" hidden>
+        <label for="ppn">Number of 1-year plans</label>
+        <select id="ppn" name="ppn"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+      </div>
+    </div>
+    <div id="ppAdd" hidden>
+      <label class="chk"><input type="checkbox" id="ppTdf" name="ppTdf"><span>Tuition differential add-on</span></label>
+      <label class="chk"><input type="checkbox" id="ppLocal" name="ppLocal"><span>Local fee add-on</span></label>
+    </div>
+    <div class="row">
+      <div class="f">
+        <label for="dorm">Prepaid dormitory plan</label>
+        <select id="dorm" name="dorm"><option value="0">None</option><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option></select>
+        <div class="hint">Covers a suite double each hall semester. You pay the difference on pricier rooms.</div>
+      </div>
+      <div class="f">
+        <label for="merit">FSU merit scholarship</label>
+        <select id="merit" name="merit">
+          <option value="none">None</option>
+          <option value="vires">Vires ($2,000 a semester)</option>
+          <option value="mores">Mores ($1,500 a semester)</option>
+          <option value="pres">Presidential Scholars ($42,000 over 4 years)</option>
+          <option value="nm">Out-of-state National Merit package</option>
+        </select>
+        <div class="hint" id="meritHint">Renewable for 8 fall and spring semesters</div>
+      </div>
+    </div>
+    <label class="chk" id="waiverBox" hidden><input type="checkbox" id="waiver" name="waiver"><span>Out-of-state tuition waiver<span class="hint" style="display:block;margin:0">Waives the $609.07 out-of-state fee on every credit</span></span></label>
+    <div class="row">
+      <div class="f"><label for="pell">Pell Grant per year</label><div class="money"><input type="number" id="pell" name="pell" min="0" step="50" value="0" inputmode="numeric"></div><div class="hint">From your FAFSA award</div></div>
+      <div class="f"><label for="fsag">FSAG per year</label><div class="money"><input type="number" id="fsag" name="fsag" min="0" step="50" value="0" inputmode="numeric"></div><div class="hint">Florida Student Assistance Grant</div></div>
+      <div class="f"><label for="gift">Other scholarships per year</label><div class="money"><input type="number" id="gift" name="gift" min="0" step="50" value="0" inputmode="numeric"></div><div class="hint">Department, private and outside awards</div></div>
+      <div class="f"><label for="loan">Loans per year</label><div class="money"><input type="number" id="loan" name="loan" min="0" step="100" value="0" inputmode="numeric"></div><div class="hint">Federal Direct limits for dependent students: $5,500, $6,500, then $7,500</div></div>
+    </div>
+  </section>
+</form>
+
+<style>
+.stmt{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:14px}
+@media(max-width:900px){.stmt{position:static;max-height:none;overflow:visible}}
+@media(max-width:600px){.mast nav{gap:2px 14px}.mast nav a{font-size:13px}}
+.sheet{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 1px 2px rgba(60,20,30,.06),0 12px 32px -12px rgba(60,20,30,.18)}
+.top{background:var(--garnet);color:#fff;padding:20px 22px 22px}
+.top-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top h2{font-size:18px;color:#fff}
+.view{display:flex;background:rgba(0,0,0,.22);border-radius:999px;padding:3px}
+.view button{font:inherit;font-size:13px;font-weight:600;color:#fff;opacity:.8;background:none;border:0;border-radius:999px;padding:7px 12px;min-height:34px;cursor:pointer}
+.view button[aria-pressed=true]{background:#fff;color:var(--garnet);opacity:1}
+.big{font-weight:800;font-size:clamp(44px,6vw,60px);line-height:1;letter-spacing:-.02em;margin:18px 0 6px;white-space:nowrap}
+.top .sub{color:#f1e6e9;font-size:14px}
+.top .sub b{color:var(--gold);font-weight:600}
+.span{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;color:var(--garnet);background:var(--gold);border-radius:999px;padding:5px 12px}
+.body{padding:20px 22px 22px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);gap:2px}
+.bar i{display:block;height:100%;transition:width .35s ease}
+.aidbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.aidbar i{display:block;height:100%;background:var(--gold);transition:width .35s ease}
+.lbl{font-size:13px;color:var(--mute);margin-top:8px}
+.legend{list-style:none;margin:16px 0 0;padding:0}
+.legend li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;font-size:15px;border-bottom:1px solid var(--line)}
+.legend li:last-child{border-bottom:0}
+.legend s{width:12px;height:12px;border-radius:3px;text-decoration:none}
+.legend em{font-style:normal;color:var(--mute);font-size:13px;margin-left:6px}
+.legend b,.tot b{font-weight:600;white-space:nowrap;text-align:right}
+.tot{margin-top:14px;border-top:2px solid var(--ink);padding-top:4px}
+.tot div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:15px}
+.tot .aid{color:var(--a-ink)}
+.tot .net{font-weight:700;font-size:16px;border-top:1px solid var(--line)}
+.tot .net b{font-weight:800}
+.ins{margin-top:16px;display:grid;gap:8px}
+.ins p{margin:0;font-size:14px;line-height:1.5;background:var(--a-bg);border-radius:8px;padding:10px 12px}
+.ins p.warn{background:var(--wash)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:10px 16px;border-radius:8px;cursor:pointer;border:1px solid var(--garnet);background:var(--garnet);color:#fff}
+.btn:hover{background:var(--garnet-deep)}
+.btn.ghost{background:transparent;color:var(--g-ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--garnet)}
+.toast{font-size:13px;color:var(--mute);align-self:center}
+</style>
+<aside class="stmt" id="stmt" aria-labelledby="h-stmt">
+  <div class="sheet">
+    <div class="top">
+      <div class="top-h">
+        <h2 id="h-stmt">Your net price</h2>
+        <div class="view" role="group" aria-label="Show amounts for">
+          <button type="button" data-v="total" aria-pressed="true">Degree</button>
+          <button type="button" data-v="year" aria-pressed="false">Year</button>
+          <button type="button" data-v="term" aria-pressed="false">Term</button>
+        </div>
+      </div>
+      <div class="big" id="big" aria-live="polite">$0</div>
+      <div class="sub" id="sub"></div>
+      <span class="span" id="span"></span>
+    </div>
+    <div class="body">
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <ul class="legend" id="legend"></ul>
+      <div class="tot" id="tot"></div>
+      <div class="aidbar" aria-hidden="true"><i id="aidfill"></i></div>
+      <div class="lbl" id="aidlbl"></div>
+      <div class="ins" id="notes"></div>
+      <div class="acts">
+        <button class="btn" type="button" id="copyLink">Copy link to this estimate</button>
+        <button class="btn ghost" type="button" id="copySum">Copy summary</button>
+        <button class="btn ghost" type="button" id="reset">Start over</button>
+        <span class="toast" id="toast" role="status"></span>
+      </div>
+    </div>
+  </div>
+</aside>
+</main>
+
+<style>
+.band{background:var(--wash);padding:clamp(32px,4vw,56px) 0;border-top:1px solid var(--line)}
+.band h2{font-size:clamp(24px,3vw,32px)}
+.band .lead{color:var(--mute);max-width:64ch;margin:8px 0 20px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:15px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:600;color:var(--mute);background:var(--card)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+td .p{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.yes{color:var(--a-ink);font-weight:600}
+.no{color:var(--mute)}
+.ag{color:var(--a-ink)}
+.tbl{border:1px solid var(--line);border-radius:10px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:9px 10px}}
+</style>
+<section class="band" aria-labelledby="h-years">
+  <div class="wrap">
+    <h2 id="h-years">Year by year</h2>
+    <p class="lead" id="yearsLead"></p>
+    <div class="scroll tbl">
+      <table id="years">
+        <thead><tr><th>Year</th><th>Terms</th><th class="n">Credits</th><th class="n">Cost</th><th class="n">Grants and scholarships</th><th class="n">Net price</th><th class="n">Loans</th><th class="n">Out of pocket</th></tr></thead>
+        <tbody></tbody><tfoot></tfoot>
+      </table>
     </div>
   </div>
 </section>
 
-<!-- Main Calculator -->
-<div class="main-wrap">
-  <div class="calculator-grid">
+<section class="band" aria-labelledby="h-bill" style="background:var(--bg)">
+  <div class="wrap">
+    <h2 id="h-bill">Every line on your fee bill</h2>
+    <p class="lead" id="billLead"></p>
+    <div class="scroll tbl">
+      <table id="bill">
+        <thead><tr><th>Fee and what it pays for</th><th class="n">Per credit</th><th class="n" id="billTermH">Per term</th><th>Bright Futures</th><th>Florida Prepaid</th></tr></thead>
+        <tbody></tbody><tfoot></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
 
-    <!-- Left column: inputs -->
-    <div class="inputs-col">
-
-      <!-- Student Profile -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-header-icon">🎓</div>
-          <div>
-            <h2>Student Profile</h2>
-            <p>Your program, campus, and status</p>
-          </div>
-        </div>
-        <div class="card-pad">
-          <div class="field-group">
-            <div class="field">
-              <label>Major / Program</label>
-              <select id="major">
-                <option value="standard">Standard Undergraduate (120 hrs)</option>
-                <option value="engineering">Engineering (128 hrs)</option>
-                <option value="nursing">Nursing (BSN, 124 hrs)</option>
-                <option value="music">Music (128 hrs)</option>
-                <option value="architecture">Architecture (170 hrs)</option>
-                <option value="law">Law (JD)</option>
-              </select>
-            </div>
-            <div class="field-group field-group-2">
-              <div class="field">
-                <label>Campus</label>
-                <select id="campus">
-                  <option value="main">Tallahassee (Main)</option>
-                  <option value="pc">Panama City</option>
-                  <option value="sarasota">Sarasota</option>
-                  <option value="distance">Distance / Online</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Residency</label>
-                <select id="residency">
-                  <option value="in">Florida Resident</option>
-                  <option value="out">Out-of-State</option>
-                </select>
-              </div>
-            </div>
-            <div class="field-group field-group-2">
-              <div class="field">
-                <label>Credit hours / semester</label>
-                <input type="number" id="credits" value="15" min="1" max="20">
-                <span class="field-hint">Full-time = 12–18 hrs</span>
-              </div>
-              <div class="field">
-                <label>Years to plan</label>
-                <select id="years">
-                  <option value="1">1 year</option>
-                  <option value="2">2 years</option>
-                  <option value="3">3 years</option>
-                  <option value="4" selected>4 years</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Living Situation -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-header-icon">🏠</div>
-          <div>
-            <h2>Housing &amp; Meals</h2>
-            <p>Where you'll live and how you'll eat</p>
-          </div>
-        </div>
-        <div class="card-pad">
-          <div class="field-group">
-            <div class="field">
-              <label>Housing situation</label>
-              <div class="toggle-group">
-                <div class="toggle-chip">
-                  <input type="radio" name="housing" id="h_oncampus" value="oncampus" checked>
-                  <label for="h_oncampus">On-campus</label>
-                </div>
-                <div class="toggle-chip">
-                  <input type="radio" name="housing" id="h_offcampus" value="offcampus">
-                  <label for="h_offcampus">Off-campus</label>
-                </div>
-                <div class="toggle-chip">
-                  <input type="radio" name="housing" id="h_family" value="family">
-                  <label for="h_family">With family</label>
-                </div>
-              </div>
-            </div>
-            <div class="field" id="room-field">
-              <label>On-campus room type</label>
-              <select id="room">
-                <option value="2250">Standard Double — $2,250/sem</option>
-                <option value="2650">Single — $2,650/sem</option>
-                <option value="2900">Suite / Degraff — $2,900/sem</option>
-                <option value="3200">Landis / Gilchrist — $3,200/sem</option>
-              </select>
-            </div>
-            <div class="field" id="offcampus-field" style="display:none;">
-              <label>Monthly rent</label>
-              <input type="number" id="rent" value="800" min="0">
-              <span class="field-hint">Average off-campus near FSU: $700–$1,200/mo</span>
-            </div>
-            <div class="field">
-              <label>Meal plan</label>
-              <select id="mealplan">
-                <option value="3025">Open Access + $600 Dining — $3,025/sem</option>
-                <option value="2925">Open Access + $450 Dining — $2,925/sem</option>
-                <option value="2775">Open Access + $250 Dining — $2,775/sem</option>
-                <option value="2735">Weekly 14 — $2,735/sem</option>
-                <option value="2300">Weekly 10 — $2,300/sem</option>
-                <option value="1700">Renegade 100 — $1,700/sem</option>
-                <option value="0">No meal plan</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Additional Costs -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-header-icon">📚</div>
-          <div>
-            <h2>Additional Costs</h2>
-            <p>Books, transportation, personal expenses</p>
-          </div>
-        </div>
-        <div class="card-pad">
-          <div class="field-group">
-            <div class="field-group field-group-2">
-              <div class="field">
-                <label>Books &amp; supplies / sem</label>
-                <input type="number" id="books" value="600" min="0">
-                <span class="field-hint">FSU average: $400–$800</span>
-              </div>
-              <div class="field">
-                <label>Personal / miscellaneous / sem</label>
-                <input type="number" id="personal" value="400" min="0">
-              </div>
-            </div>
-            <div class="field">
-              <label>Transportation / month</label>
-              <input type="number" id="transport" value="150" min="0">
-              <span class="field-hint">Includes SpartanCard bus access via Transportation Access Fee</span>
-            </div>
-            <div class="field">
-              <label>Extra fees applicable to your program</label>
-              <div class="toggle-group">
-                <div class="toggle-chip">
-                  <input type="checkbox" id="lab_fee" value="250">
-                  <label for="lab_fee">Lab courses (+$250)</label>
-                </div>
-                <div class="toggle-chip">
-                  <input type="checkbox" id="language_fee" value="400">
-                  <label for="language_fee">Language req (+$400)</label>
-                </div>
-                <div class="toggle-chip">
-                  <input type="checkbox" id="grad_school" value="1200">
-                  <label for="grad_school">Grad school years</label>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Financial Aid -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-header-icon">💰</div>
-          <div>
-            <h2>Financial Aid &amp; Scholarships</h2>
-            <p>Adjust to match your award letter</p>
-          </div>
-        </div>
-        <div class="card-pad">
-          <div class="aid-item">
-            <div>
-              <div class="aid-label">Bright Futures (Academic Scholars)</div>
-              <div class="aid-sub">100% tuition + fees for FL residents with 3.5 GPA / 1290 SAT</div>
-            </div>
-            <div class="aid-value" id="bf-display">$0</div>
-            <div class="aid-toggle">
-              <div class="toggle-group">
-                <div class="toggle-chip">
-                  <input type="radio" name="bf" id="bf_none" value="0" checked>
-                  <label for="bf_none">None</label>
-                </div>
-                <div class="toggle-chip">
-                  <input type="radio" name="bf" id="bf_75" value="75">
-                  <label for="bf_75">75% (Medallion)</label>
-                </div>
-                <div class="toggle-chip">
-                  <input type="radio" name="bf" id="bf_100" value="100">
-                  <label for="bf_100">100% (Academic)</label>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="aid-item">
-            <div>
-              <div class="aid-label">Florida Prepaid Plan</div>
-              <div class="aid-sub">Applied as a fixed credit per semester</div>
-            </div>
-            <div class="aid-value" id="prepaid-display">$0</div>
-            <input type="range" class="aid-slider" id="prepaid" min="0" max="8000" step="100" value="0">
-          </div>
-          <div class="aid-item">
-            <div>
-              <div class="aid-label">Pell Grant</div>
-              <div class="aid-sub">Federal need-based, up to $7,395 / year</div>
-            </div>
-            <div class="aid-value" id="pell-display">$0</div>
-            <input type="range" class="aid-slider" id="pell" min="0" max="7395" step="100" value="0">
-          </div>
-          <div class="aid-item">
-            <div>
-              <div class="aid-label">Institutional / Merit Scholarship</div>
-              <div class="aid-sub">FSU President's Scholarship, departmental awards, etc.</div>
-            </div>
-            <div class="aid-value" id="merit-display">$0</div>
-            <input type="range" class="aid-slider" id="merit" min="0" max="20000" step="250" value="0">
-          </div>
-          <div class="aid-item">
-            <div>
-              <div class="aid-label">Other Aid (loans, work-study, outside scholarships)</div>
-              <div class="aid-sub">Include subsidized/unsubsidized loans if accepted</div>
-            </div>
-            <div class="aid-value" id="other-display">$0</div>
-            <input type="range" class="aid-slider" id="other-aid" min="0" max="20000" step="250" value="0">
-          </div>
-        </div>
-      </div>
-
-      <!-- Year-by-Year Table -->
-      <div class="card">
-        <div class="card-header">
-          <div class="card-header-icon">📊</div>
-          <div>
-            <h2>Year-by-Year Projection</h2>
-            <p>Estimated out-of-pocket cost per academic year</p>
-          </div>
-        </div>
-        <div class="card-pad" style="padding:0;">
-          <table class="year-table">
-            <thead>
-              <tr>
-                <th>Year</th>
-                <th>Gross Cost</th>
-                <th>Aid</th>
-                <th>Net Cost</th>
-              </tr>
-            </thead>
-            <tbody id="year-table-body">
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="note-box" style="margin-top:20px;">
-        <strong>Disclaimer:</strong> This calculator uses official FSU-2.024 tuition and fee schedule rates (Fall 2026 / Spring 2027) and published housing/dining figures. Estimates are for planning purposes only. Contact the <a href="https://financialaid.fsu.edu" target="_blank" style="color:var(--garnet);">FSU Office of Financial Aid</a> and the <a href="https://controller.vpfa.fsu.edu/bursar" target="_blank" style="color:var(--garnet);">Bursar</a> for official cost of attendance figures.
-      </div>
-
-    </div><!-- /inputs-col -->
-
-    <!-- Right column: summary -->
-    <div class="cost-summary-col">
-      <div class="total-banner">
-        <div class="total-label">Estimated Net Cost</div>
-        <div class="total-amount" id="total-display">$0</div>
-        <div class="total-period" id="total-period">for 4 years</div>
-        <div class="total-savings" id="total-savings-banner" style="display:none;">
-          <span>✦</span> <span id="savings-text"></span> in aid applied
-        </div>
-      </div>
-
-      <div class="breakdown-body">
-        <div class="per-year-row">
-          <span>Per academic year</span>
-          <strong id="per-year-display">—</strong>
-        </div>
-        <div class="per-year-row" style="border-top:none;">
-          <span>Per semester</span>
-          <strong id="per-sem-display">—</strong>
-        </div>
-
-        <!-- Tuition accordion -->
-        <div class="breakdown-section open">
-          <button class="breakdown-toggle" onclick="toggleSection(this)">
-            <div class="breakdown-toggle-left">
-              <div class="breakdown-icon icon-tuition">📖</div>
-              <div>
-                <div class="breakdown-toggle-name">Tuition &amp; Fees</div>
-                <div class="breakdown-toggle-sub">Per credit hour × hours per year</div>
-              </div>
-            </div>
-            <div class="breakdown-toggle-right">
-              <span class="breakdown-toggle-amt" id="bd-tuition">$0</span>
-              <svg class="breakdown-caret" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            </div>
-          </button>
-          <div class="breakdown-rows" id="rows-tuition"></div>
-        </div>
-
-        <!-- Housing accordion -->
-        <div class="breakdown-section">
-          <button class="breakdown-toggle" onclick="toggleSection(this)">
-            <div class="breakdown-toggle-left">
-              <div class="breakdown-icon icon-living">🏠</div>
-              <div>
-                <div class="breakdown-toggle-name">Housing &amp; Meals</div>
-                <div class="breakdown-toggle-sub">Room and board, annual</div>
-              </div>
-            </div>
-            <div class="breakdown-toggle-right">
-              <span class="breakdown-toggle-amt" id="bd-housing">$0</span>
-              <svg class="breakdown-caret" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            </div>
-          </button>
-          <div class="breakdown-rows" id="rows-housing"></div>
-        </div>
-
-        <!-- Other costs accordion -->
-        <div class="breakdown-section">
-          <button class="breakdown-toggle" onclick="toggleSection(this)">
-            <div class="breakdown-toggle-left">
-              <div class="breakdown-icon icon-fees">📋</div>
-              <div>
-                <div class="breakdown-toggle-name">Books &amp; Living Costs</div>
-                <div class="breakdown-toggle-sub">Books, personal, transportation</div>
-              </div>
-            </div>
-            <div class="breakdown-toggle-right">
-              <span class="breakdown-toggle-amt" id="bd-other">$0</span>
-              <svg class="breakdown-caret" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            </div>
-          </button>
-          <div class="breakdown-rows" id="rows-other"></div>
-        </div>
-
-        <!-- Aid accordion -->
-        <div class="breakdown-section">
-          <button class="breakdown-toggle" onclick="toggleSection(this)">
-            <div class="breakdown-toggle-left">
-              <div class="breakdown-icon icon-aid">✦</div>
-              <div>
-                <div class="breakdown-toggle-name">Financial Aid</div>
-                <div class="breakdown-toggle-sub">Grants, scholarships &amp; prepaid</div>
-              </div>
-            </div>
-            <div class="breakdown-toggle-right">
-              <span class="breakdown-toggle-amt aid" id="bd-aid">−$0</span>
-              <svg class="breakdown-caret" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            </div>
-          </button>
-          <div class="breakdown-rows" id="rows-aid"></div>
-        </div>
-
-        <div class="summary-actions">
-          <button class="btn-primary" onclick="window.print()">Download / Print Estimate</button>
-          <button class="btn-secondary" onclick="copyShareLink()">Copy Share Link</button>
-        </div>
-      </div>
-    </div><!-- /cost-summary-col -->
-
-  </div><!-- /calculator-grid -->
-</div><!-- /main-wrap -->
-
+<style>
+.src{padding-block:clamp(32px,4vw,48px);border-top:1px solid var(--line)}
+.src h2{font-size:22px;margin-bottom:12px}
+.src ul{margin:0;padding-left:20px;max-width:80ch;color:var(--mute);font-size:15px}
+.src li{margin:6px 0}
+footer{background:var(--garnet-deep);color:#e9dade;font-size:14px;padding:28px 0 96px}
+footer p{margin:0;max-width:80ch}
+footer a{color:var(--gold)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--garnet);color:#fff;border-top:3px solid var(--gold);display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom))}
+.dock small{display:block;font-size:12px;color:#f1e6e9}
+.dock b{font-size:22px;font-weight:800}
+.dock button{font:inherit;font-weight:600;font-size:14px;background:#fff;color:var(--garnet);border:0;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+@media(max-width:900px){.dock.on{display:flex}}
+@media print{.mast nav,.acts,.dock,.view,form{display:none!important}.grid{display:block}.stmt{position:static}.band{break-inside:avoid}}
+</style>
+<section class="wrap src" aria-labelledby="h-src">
+  <h2 id="h-src">Where these numbers come from</h2>
+  <ul>
+    <li>Tuition and fees: FSU Regulation FSU-2.024, rates for Fall 2026, Spring 2027 and Summer 2027. Main campus undergraduates pay $215.55 per credit hour plus $25 a term in flat fees; Panama City and online undergraduates pay $180.49.</li>
+    <li>Housing: FSU University Housing 2026–27 rental rates, per person per semester. Summer hall housing is estimated at $1,640, the middle of FSU's $1,455 to $1,820 Summer B range.</li>
+    <li>Meal plans: Seminole Dining on-campus resident plans for the Fall 2026 and Spring 2027 contract.</li>
+    <li>Bright Futures pays $213.55 (Academic) or $160.16 (Medallion) per main campus credit hour. Florida Prepaid pays first and Bright Futures second, and any Bright Futures left over is refunded to you.</li>
+    <li>Scholarship values come from FSU Admissions and the Presidential Scholars program. Confirm every award on your own award letter.</li>
+    <li>Books, rent, food, transportation and personal costs are your own estimates, prefilled with sample amounts. Change them to match your life.</li>
+  </ul>
+</section>
 <footer>
-  <p>Built using official <strong style="color:rgba(255,255,255,.65)">FSU-2.024</strong> Tuition &amp; Fee Schedule — Fall 2026, Spring 2027 &amp; Summer 2027. Rate source: <a href="https://regulations.fsu.edu/regulations/fsu-2024" target="_blank">regulations.fsu.edu</a>. Housing rates from FSU Housing. For official cost of attendance, contact the <a href="https://financialaid.fsu.edu" target="_blank">Office of Financial Aid</a>.</p>
+  <div class="wrap"><p>True Cost is an independent student-built planning tool, not an official Florida State University site. Your bill comes from the <a href="https://tuition.fsu.edu/tuition-and-fees">Office of Student Business Services</a>, and your aid from <a href="https://studentfinance.fsu.edu">Student Finance</a>.</p></div>
 </footer>
 
+<div class="dock" id="dock" aria-hidden="true">
+  <div><small id="dockLbl">Net price for your degree</small><b id="dockAmt">$0</b></div>
+  <button type="button" id="dockBtn" tabindex="-1">See breakdown</button>
+</div>
+
 <script>
-// ── Fee data from FSU-2.024 ───────────────────────────────────
-const RATES = {
-  main:     { pch: 215.55, semFlat: 20.00 },
-  pc:       { pch: 180.49, semFlat: 0 },
-  sarasota: { pch: 182.30, semFlat: 0 },
-  distance: { pch: 180.49, semFlat: 0 },
+{
+const MAJORS=[{"id":"AthleticTraining","name":"Athletic Training","college":"Anne Spencer Daves College of Education, Health, and Human Sciences","hours":120,"major":"59\u201360"},{"id":"BlindnessLowVision","name":"Blindness and Low Vision","college":"Anne Spencer Daves College of Education, Health, and Human Sciences","hours":120,"combined":"120+30"},{"id":"Dietetics","name":"Dietetics","college":"Anne Spencer Daves College of Education, Health, and Human Sciences","hours":120},{"id":"ElementaryEducation","name":"Elementary Education","college":"Anne Spencer Daves College of Education, Health, and Human Sciences","hours":120,"combined":"120+36"},{"id":"EnglishEducation","name":"English Education","college":"Anne Spencer Daves College of Education, Health, and Human Sciences","hours":120,"combined":"120+30"},{"id":"ExercisePhysiology","name":"Exercise Physiology","college":"Anne Spencer Daves College of Education, Health, and Human Sciences","hours":120,"major":"41\u201346"},{"id":"HumanDevelopmentFamilySciences","name":"Human Development and Family Sciences","college":"Anne Spencer Daves College of Education, Health, and Human Sciences","hours":120,"major":"30"},{"id":"CommProfessionalPC","name":"Communication (Professional Communication)","college":"College of Applied Studies (Panama City)","hours":120,"major":"36","campus":"pc"},{"id":"CrimeSceneInvestigation","name":"Crime Scene Investigation","college":"College of Applied Studies (Panama City)","hours":120,"major":"66","campus":"pc"},{"id":"FinancialPlanning","name":"Financial Planning","college":"College of Applied Studies (Panama City)","hours":120,"major":"60","campus":"pc","closed":true},{"id":"LawEnforcementIntelligence","name":"Law Enforcement Intelligence","college":"College of Applied Studies (Panama City)","hours":120,"major":"48\u201360","campus":"pc"},{"id":"LawEnforcementOperations","name":"Law Enforcement Operations","college":"College of Applied Studies (Panama City)","hours":120,"major":"48\u201360","campus":"pc"},{"id":"ActuarialScience","name":"Actuarial Science","college":"College of Arts and Sciences","hours":120,"major":"45\u201346"},{"id":"AncientHistory","name":"Ancient History","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"AppliedMathematics","name":"Applied Mathematics","college":"College of Arts and Sciences","hours":120,"major":"36\u201338"},{"id":"Biochemistry","name":"Biochemistry","college":"College of Arts and Sciences","hours":120,"major":"72\u201373"},{"id":"BiologicalScience","name":"Biological Science","college":"College of Arts and Sciences","hours":120},{"id":"Biomathematics","name":"Biomathematics","college":"College of Arts and Sciences","hours":120,"major":"41"},{"id":"ChemicalScience","name":"Chemical Science","college":"College of Arts and Sciences","hours":120,"major":"41\u201342"},{"id":"Chemistry","name":"Chemistry","college":"College of Arts and Sciences","hours":120,"major":"61\u201373"},{"id":"ClassicalArchaeology","name":"Classical Archaeology","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"ClassicalCivilization","name":"Classical Civilization","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"ClassicsAndReligion","name":"Classics and Religion (Joint Major)","college":"College of Arts and Sciences","hours":120,"major":"45"},{"id":"CompBio_Biology","name":"Computational Biology (Biology track)","college":"College of Arts and Sciences","hours":120,"major":"45"},{"id":"CompBio_CS","name":"Computational Biology (Computer Science track)","college":"College of Arts and Sciences","hours":120,"major":"44\u201345"},{"id":"ComputationalScience","name":"Computational Science","college":"College of Arts and Sciences","hours":120,"major":"54"},{"id":"CompProgrammingApps","name":"Computer Programming and Applications (BA)","college":"College of Arts and Sciences","hours":120,"major":"52"},{"id":"ComputerScienceBA","name":"Computer Science (BA)","college":"College of Arts and Sciences","hours":120,"major":"51\u201352"},{"id":"ComputerScienceBS","name":"Computer Science (BS)","college":"College of Arts and Sciences","hours":120,"major":"60"},{"id":"CyberCriminology_CS","name":"Cyber Criminology (Computer Science home)","college":"College of Arts and Sciences","hours":120,"major":"52"},{"id":"EnglishCreativeWriting","name":"English (Creative Writing)","college":"College of Arts and Sciences","hours":120,"major":"36"},{"id":"EnglishEditingWritingMedia","name":"English (Editing, Writing, & Media)","college":"College of Arts and Sciences","hours":120,"major":"36"},{"id":"EnglishLiteratureMediaCulture","name":"English (Literature, Media, and Culture)","college":"College of Arts and Sciences","hours":120,"major":"36"},{"id":"EnvironmentalChemistry","name":"Environmental Chemistry","college":"College of Arts and Sciences","hours":120,"major":"70\u201373"},{"id":"EnvironmentalSciencePolicy","name":"Environmental Science & Policy","college":"College of Arts and Sciences","hours":120,"major":"44"},{"id":"EnvironmentalScience","name":"Environmental Science (BS)","college":"College of Arts and Sciences","hours":120,"major":"41\u201342"},{"id":"Geology","name":"Geology","college":"College of Arts and Sciences","hours":120,"major":"38"},{"id":"Greek","name":"Greek","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"GreekAndLatin","name":"Greek and Latin","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"History","name":"History","college":"College of Arts and Sciences","hours":120,"major":"39"},{"id":"HumanRightsSocialJustice","name":"Human Rights and Social Justice","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"Humanities","name":"Humanities","college":"College of Arts and Sciences","hours":120,"major":"120"},{"id":"Latin","name":"Latin","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"Linguistics","name":"Linguistics","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"MaterialsChemistry","name":"Materials Chemistry","college":"College of Arts and Sciences","hours":120,"major":"67"},{"id":"Mathematics","name":"Mathematics (Pure)","college":"College of Arts and Sciences","hours":120,"major":"36\u201338"},{"id":"Meteorology","name":"Meteorology","college":"College of Arts and Sciences","hours":120},{"id":"MiddleEasternStudies","name":"Middle Eastern Studies","college":"College of Arts and Sciences","hours":120,"major":"39"},{"id":"MLLC_Chinese","name":"Modern Languages (Chinese)","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"MLLC_DualLanguages","name":"Modern Languages (Dual Languages)","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"MLLC_French","name":"Modern Languages (French)","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"MLLC_German","name":"Modern Languages (German)","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"MLLC_Italian","name":"Modern Languages (Italian)","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"MLLC_Japanese","name":"Modern Languages (Japanese)","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"MLLC_Russian","name":"Modern Languages (Russian)","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"MLLC_Spanish","name":"Modern Languages (Spanish)","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"MLLC_WorldLiteratureAndCulturalStudies","name":"Modern Languages (World Literature & Cultural Studies)","college":"College of Arts and Sciences","hours":120,"major":"30"},{"id":"Advertising","name":"Advertising (Communication)","college":"College of Communication and Information","hours":120,"major":"39"},{"id":"CommDigitalMediaProduction","name":"Communication (Digital Media Production)","college":"College of Communication and Information","hours":120,"major":"36"},{"id":"CommMediaStudies","name":"Communication (Media and Communication Studies)","college":"College of Communication and Information","hours":120,"major":"30"},{"id":"CommScienceDisorders","name":"Communication Science & Disorders","college":"College of Communication and Information","hours":120,"major":"42"},{"id":"InformationTechnology","name":"Information Technology","college":"College of Communication and Information","hours":120,"major":"42"},{"id":"InformationCommunicationTechnology","name":"Information, Communication & Technology","college":"College of Communication and Information","hours":120,"major":"42"},{"id":"CriminologyCriminalJustice","name":"Criminology","college":"College of Criminology and Criminal Justice","hours":120,"major":"36"},{"id":"CyberCriminology_CCJ","name":"Cyber Criminology (Criminology home)","college":"College of Criminology and Criminal Justice","hours":120,"major":"51\u201352"},{"id":"ArtHistory","name":"Art History","college":"College of Fine Arts","hours":120,"major":"48"},{"id":"Dance","name":"Dance","college":"College of Fine Arts","hours":128,"major":"91"},{"id":"DesignVisualCommunication","name":"Design and Visual Communication","college":"College of Fine Arts","hours":120,"major":"68"},{"id":"InteriorDesign","name":"Interior Design","college":"College of Fine Arts","hours":120,"major":"74"},{"id":"MusicTheatre_SchoolOfTheatre","name":"Music Theatre (School of Theatre)","college":"College of Fine Arts","hours":124,"major":"88"},{"id":"StudioArtBA","name":"Studio Art (BA)","college":"College of Fine Arts","hours":120,"major":"52\u201367"},{"id":"IMS_ClinicalProfessions","name":"Interdisciplinary Medical Sciences (Clinical Professions)","college":"College of Medicine","hours":120,"major":"87\u201392"},{"id":"IMS_CommunityPatientCare","name":"Interdisciplinary Medical Sciences (Community Patient Care)","college":"College of Medicine","hours":120,"major":"87\u201392"},{"id":"IMS_HealthManagementPolicy","name":"Interdisciplinary Medical Sciences (Health Management & Policy)","college":"College of Medicine","hours":120,"major":"87\u201392"},{"id":"MotionPictureArts_Animation","name":"Motion Picture Arts (Animation & Digital Arts)","college":"College of Motion Picture Arts","hours":120,"major":"90"},{"id":"MotionPictureArts_Production","name":"Motion Picture Arts (Production)","college":"College of Motion Picture Arts","hours":120,"major":"90"},{"id":"Music_Business","name":"Music (Business)","college":"College of Music","hours":120,"major":"61"},{"id":"Music_Commercial","name":"Music (Commercial)","college":"College of Music","hours":120,"major":"66"},{"id":"Music_Community","name":"Music (Community)","college":"College of Music","hours":120,"major":"61"},{"id":"Music_General","name":"Music (General)","college":"College of Music","hours":120,"major":"50"},{"id":"Music_Jazz","name":"Music (Jazz)","college":"College of Music","hours":120,"major":"50"},{"id":"Music_Sacred","name":"Music (Sacred)","college":"College of Music","hours":120,"major":"50"},{"id":"MusicComposition","name":"Music Composition","college":"College of Music","hours":120,"major":"89\u201391"},{"id":"MusicEducation","name":"Music Education (Choral / Instrumental / General)","college":"College of Music","hours":127,"major":"89"},{"id":"MusicPerformance","name":"Music Performance","college":"College of Music","hours":120,"major":"80\u201392","hoursNote":"120\u2013132 depending on instrument"},{"id":"MusicTheatre_CollegeOfMusic","name":"Music Theatre (College of Music)","college":"College of Music","hours":132,"major":"91"},{"id":"MusicTheory","name":"Music Theory","college":"College of Music","hours":120},{"id":"MusicTherapy","name":"Music Therapy","college":"College of Music","hours":120},{"id":"AfricanAmericanStudies","name":"African American Studies","college":"College of Social Sciences and Public Policy","hours":120,"major":"36"},{"id":"CivicsLibertyStudies","name":"Civics and Liberty Studies (Conscience Liberty)","college":"College of Social Sciences and Public Policy","hours":120,"major":"45"},{"id":"CivicsConstitutionalLiberty","name":"Civics and Liberty Studies (Constitutional Liberty)","college":"College of Social Sciences and Public Policy","hours":120,"major":"45"},{"id":"CivicsEconomicLiberty","name":"Civics and Liberty Studies (Economic Liberty)","college":"College of Social Sciences and Public Policy","hours":120,"major":"45"},{"id":"CivicsEducationalLiberty","name":"Civics and Liberty Studies (Educational Liberty)","college":"College of Social Sciences and Public Policy","hours":120,"major":"45"},{"id":"Economics","name":"Economics","college":"College of Social Sciences and Public Policy","hours":120,"major":"42\u201343"},{"id":"EmergencyManagement","name":"Emergency Management","college":"College of Social Sciences and Public Policy","hours":120,"major":"40"},{"id":"EnvironmentSociety","name":"Environment and Society","college":"College of Social Sciences and Public Policy","hours":120,"major":"42"},{"id":"Geography","name":"Geography","college":"College of Social Sciences and Public Policy","hours":120,"major":"36"},{"id":"IntelligenceStudies","name":"Intelligence Studies","college":"College of Social Sciences and Public Policy","hours":120,"major":"40"},{"id":"InterdisciplinarySocialScience","name":"Interdisciplinary Social Science","college":"College of Social Sciences and Public Policy","hours":120,"major":"43"},{"id":"IA_IAAsianStudiesBusiness","name":"International Affairs (Asian Studies with Emphasis in Business)","college":"College of Social Sciences and Public Policy","hours":120,"major":"40"},{"id":"IA_IAAsianStudies","name":"International Affairs (Asian Studies)","college":"College of Social Sciences and Public Policy","hours":120,"major":"40"},{"id":"IA_IABroadCurriculum","name":"International Affairs (Broad Curriculum)","college":"College of Social Sciences and Public Policy","hours":120,"major":"40"},{"id":"IA_IALatinAmBusiness","name":"International Affairs (Latin American & Caribbean Studies with Business)","college":"College of Social Sciences and Public Policy","hours":120,"major":"40"},{"id":"IA_IALatinAm","name":"International Affairs (Latin American & Caribbean Studies)","college":"College of Social Sciences and Public Policy","hours":120,"major":"40"},{"id":"IA_IARussianEastEuropean","name":"International Affairs (Russian & East European Studies)","college":"College of Social Sciences and Public Policy","hours":120,"major":"40"},{"id":"EventManagement","name":"Event Management","college":"Dedman College of Hospitality","hours":120},{"id":"GlobalClubManagement","name":"Global Club Management and Leadership","college":"Dedman College of Hospitality","hours":120,"major":"44"},{"id":"HospitalityTourism","name":"Hospitality and Tourism Management","college":"Dedman College of Hospitality","hours":120},{"id":"Exploratory","name":"Exploratory","college":"Exploratory","hours":120},{"id":"BiomedicalEngineering","name":"Engineering (Biomedical)","college":"FAMU-FSU College of Engineering","hours":128,"major":"107"},{"id":"ChemicalEngineering","name":"Engineering (Chemical)","college":"FAMU-FSU College of Engineering","hours":128,"major":"107"},{"id":"CivilEngineering","name":"Engineering (Civil)","college":"FAMU-FSU College of Engineering","hours":128,"major":"107"},{"id":"ComputerEngineering","name":"Engineering (Computer)","college":"FAMU-FSU College of Engineering","hours":128,"major":"107"},{"id":"ElectricalEngineering","name":"Engineering (Electrical)","college":"FAMU-FSU College of Engineering","hours":128,"major":"107"},{"id":"IndustrialEngineering","name":"Engineering (Industrial)","college":"FAMU-FSU College of Engineering","hours":128,"major":"107"},{"id":"MechanicalEngineering","name":"Engineering (Mechanical)","college":"FAMU-FSU College of Engineering","hours":128,"major":"107\u2013108"},{"id":"Accounting","name":"Accounting","college":"Herbert Wertheim College of Business","hours":120,"major":"55\u201358"},{"id":"Finance","name":"Finance","college":"Herbert Wertheim College of Business","hours":120,"major":"49\u201352"},{"id":"HumanResourceManagement","name":"Human Resource Management","college":"Herbert Wertheim College of Business","hours":120,"major":"43\u201346"},{"id":"ManagementGeneral","name":"Management (General)","college":"Herbert Wertheim College of Business","hours":120,"major":"46\u201349"},{"id":"ManagementInformationSystems","name":"Management Information Systems","college":"Herbert Wertheim College of Business","hours":120,"major":"49\u201352"},{"id":"Marketing","name":"Marketing","college":"Herbert Wertheim College of Business","hours":120,"major":"49\u201352"},{"id":"EntrepreneurshipCommercial","name":"Entrepreneurship (Commercial)","college":"Jim Moran College of Entrepreneurship","hours":120,"major":"57"},{"id":"EntrepreneurshipSTEM","name":"Entrepreneurship (STEM)","college":"Jim Moran College of Entrepreneurship","hours":120,"major":"120"},{"id":"FashionMerchandising","name":"Fashion, Merchandising, and Product Development","college":"Jim Moran College of Entrepreneurship","hours":120,"major":"54"}];
+const PURPOSE={tuition:"Basic instruction, set each year by the Legislature",tdf:"Extra undergraduate instruction and need-based aid",sfa:"FSU's own need-based financial aid",citf:"Building and renovating campus facilities",ath:"Athletics, including free student admission to games",as:"Student Government, student organizations and programs",health:"The Health and Wellness Center and campus health programs",transp:"StarMetro, campus transit and transportation",fac:"Student facilities such as the Leach Center and Union",tech:"Student-facing technology and campus networks"};
+const LINES={
+  main:[["tuition","Tuition",105.07,"base"],["tdf","Tuition differential",49.59,"tdf"],["sfa","Student financial aid fee",5.25,"base"],["citf","Capital improvement trust fund fee",4.76,"base"],["ath","Athletics fee",7.90,"local"],["as","Activity and service fee",12.86,"local"],["health","Student health fee",13.97,"local"],["transp","Transportation access fee",8.90,"local"],["fac","Student facility use fee",2.00,null],["tech","Technology fee",5.25,"local"]],
+  pc:[["tuition","Tuition",105.07,"base"],["tdf","Tuition differential",49.59,"tdf"],["sfa","Student financial aid fee",5.25,"base"],["citf","Capital improvement trust fund fee",4.76,"base"],["ath","Athletics fee",0.69,"local"],["as","Activity and service fee",9.88,"local"],["tech","Technology fee",5.25,"local"]]
 };
-
-const FEE_BREAKDOWN_MAIN = [
-  { name: 'Tuition',                       amt: 105.07 },
-  { name: 'Tuition Differential',          amt: 49.59  },
-  { name: 'Student Financial Aid Fee',     amt: 5.25   },
-  { name: 'Capital Improvement Trust Fund',amt: 4.76   },
-  { name: 'Athletics Fee',                 amt: 7.90   },
-  { name: 'Activity & Service Fee',        amt: 12.86  },
-  { name: 'Student Health Fee',            amt: 13.97  },
-  { name: 'Transportation Access Fee',     amt: 8.90   },
-  { name: 'Student Facility Use Fee (PCH)',amt: 2.00   },
-  { name: 'Technology Fee',                amt: 5.25   },
+const FLAT={main:[["Student facility use fee, per term","Student facilities such as the Leach Center and Union",20],["FSUCard term fee","Your student ID card",5]],pc:[]};
+const OOS=[["Out-of-state fee","Charged to students who aren't Florida residents",609.07],["Out-of-state financial aid fee","Need-based aid funded by out-of-state students",30.45]];
+const PP_LABEL={base:"Any plan",tdf:"Differential add-on",local:"Local fee add-on"};
+const ROOMS=[
+  ["Suite-style halls: Azalea, Broward, Bryan, Cawthon, DeGraff, Deviney, Dorman, Gilchrist, Jennie Murphree, Landis, Magnolia, Reynolds, Wildwood",[["st3s","Suite triple, shared bath",4000],["sd2s","Suite double, shared bath",4275],["st3p","Suite triple, private bath",4250],["sq4p","Suite quad, private bath",4250],["ss1s","Suite single, shared bath",4835],["sd2p","Suite double, private bath",4835],["ss1p","Suite single, private bath",5010]]],
+  ["Salley Hall",[["sa2","Suite double, shared bath",3820],["sa1","Suite single, shared bath",4365]]],
+  ["Apartment-style",[["rog","Rogers, 1BR shared by 2 (returning students)",3430],["mc4","McCollum, 2BR shared by 4 (returning students)",3955],["mc1","McCollum, private 1BR (returning students)",4820],["rag","Ragans, 4BR/2BA shared by 4",4720],["tra","Traditions, 2BR shared by 2 (returning students)",5035]]]
 ];
+const ROOM=Object.fromEntries(ROOMS.flatMap(g=>g[1].map(r=>[r[0],r])));
+const MEALS=[["oa600","Open Access + $600","Unlimited swipes, $600 dining dollars",3025],["oa450","Open Access + $450","Unlimited swipes, $450 dining dollars",2925],["oa250","Open Access + $250","Unlimited swipes, $250 dining dollars",2775],["w14","Weekly 14","14 swipes a week, $250 dining dollars",2735],["w10","Weekly 10","10 swipes a week, $350 dining dollars",2300],["r100","Renegade 100","100 swipes, $450 dining dollars",1700],["none","No meal plan","Cook or buy food on your own",0]];
+const MEAL=Object.fromEntries(MEALS.map(m=>[m[0],m]));
+const MERIT={vires:["Vires Scholarship",2000],mores:["Mores Scholarship",1500],pres:["Presidential Scholars",5250],nm:["National Merit package",2000]};
+const SUMMER_HALL=1640,DORM_CREDIT=4275,OOS_FEE=609.07;
+const CATS=[["tuition","Tuition and fees","--c1"],["housing","Housing","--c2"],["food","Food","--c3"],["books","Books, supplies and course fees","--c4"],["living","Transportation, personal and insurance","--c5"]];
+const AIDS=[["pp","Florida Prepaid"],["bf","Bright Futures"],["merit","FSU merit scholarship"],["waiver","Out-of-state waiver"],["pell","Pell Grant"],["fsag","FSAG"],["gift","Other scholarships"]];
 
-const OOS_SURCHARGE = { main: 609.07, pc: 609.07, sarasota: 609.07, distance: 609.07 };
-const OOS_FA_FEE    = { main: 30.45,  pc: 30.45,  sarasota: 30.45,  distance: 30.45  };
+const $=id=>document.getElementById(id);
+const F=$("f");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd=n=>(n<0?"−":"")+"$"+Math.round(Math.abs(n)).toLocaleString("en-US");
+const usd2=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const num=(id,min=0)=>{const v=parseFloat($(id).value);return isFinite(v)?Math.max(min,v):0};
+const radio=n=>(F.querySelector(`input[name="${n}"]:checked`)||{}).value;
 
-// ── Helpers ───────────────────────────────────────────────────
-const $ = id => document.getElementById(id);
-const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
-const fmtD = n => '$' + n.toFixed(2);
+/* build controls */
+const colleges=[...new Set(MAJORS.map(m=>m.college))].sort();
+$("major").innerHTML=colleges.map(c=>`<optgroup label="${esc(c)}">`+MAJORS.filter(m=>m.college===c).sort((a,b)=>a.name.localeCompare(b.name)).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.closed?" (closed to new students)":""}</option>`).join("")+`</optgroup>`).join("")+`<optgroup label="Other"><option value="other">My major isn't listed (120 hours)</option></optgroup>`;
+$("room").innerHTML=ROOMS.map(g=>`<optgroup label="${esc(g[0])}">`+g[1].map(r=>`<option value="${r[0]}">${esc(r[1])} — ${usd(r[2])}</option>`).join("")+`</optgroup>`).join("");
+$("room").value="sd2s";
+$("meals").innerHTML=MEALS.map((m,i)=>`<div class="meal"><input type="radio" name="meal" id="m-${m[0]}" value="${m[0]}"${i===3?" checked":""}><label for="m-${m[0]}"><b>${esc(m[1])}</b><small>${esc(m[2])}</small><span class="p">${m[3]?usd(m[3])+" <em>a year</em>":"$0"}</span></label></div>`).join("");
+$("major").value="Finance";
+if(!$("major").value)$("major").selectedIndex=0;
 
-function toggleSection(btn) {
-  btn.closest('.breakdown-section').classList.toggle('open');
+function read(){
+  const mj=MAJORS.find(m=>m.id===$("major").value);
+  return{mj,hours:Math.max(1,num("hours",1)),earned:num("earned"),res:radio("res"),campus:radio("campus"),load:+$("load").value,summer:+radio("summer"),
+    h1:radio("h1"),h2:radio("h2"),room:$("room").value,rent:num("rent"),util:num("util"),lease:Math.min(12,num("lease")),esc:$("esc").checked,
+    meal:radio("meal")||"none",extra:num("extra"),groc:num("groc"),books:num("books"),lab:num("lab"),trans:num("trans"),pers:num("pers"),ins:num("ins"),
+    bf:radio("bf"),pp:$("pp").value,ppn:+$("ppn").value,ppTdf:$("ppTdf").checked,ppLocal:$("ppLocal").checked,dorm:+$("dorm").value,merit:$("merit").value,waiver:$("waiver").checked,
+    pell:num("pell"),fsag:num("fsag"),gift:num("gift"),loan:num("loan")};
 }
 
-function setRows(id, rows) {
-  const el = $(id);
-  el.innerHTML = rows.map(r =>
-    `<div class="breakdown-row">
-      <span class="breakdown-row-name">${r.name}</span>
-      <span class="breakdown-row-amt${r.credit?' credit':''}">${r.credit?'−':''}${fmt(r.amt)}</span>
-    </div>`
-  ).join('');
-}
-
-// ── Main calc ─────────────────────────────────────────────────
-function calc() {
-  const campus    = $('campus').value;
-  const residency = $('residency').value;
-  const credits   = Math.max(0, +$('credits').value || 15);
-  const years     = +$('years').value;
-  const housing   = document.querySelector('input[name=housing]:checked').value;
-  const roomCost  = housing === 'oncampus' ? +$('room').value : 0;
-  const rent      = housing === 'offcampus' ? +$('rent').value * 10 : 0; // 10 months
-  const mealCost  = +$('mealplan').value;
-  const books     = +$('books').value;
-  const personal  = +$('personal').value;
-  const transport = +$('transport').value * 10; // 10 months
-  const labFee    = $('lab_fee').checked   ? +$('lab_fee').value   : 0;
-  const langFee   = $('language_fee').checked ? +$('language_fee').value : 0;
-
-  // Per-credit-hour rate
-  const rate = RATES[campus];
-  let pch = rate.pch;
-  if (residency === 'out') pch += OOS_SURCHARGE[campus] + OOS_FA_FEE[campus];
-
-  // Annual tuition cost (2 semesters × credits + 2 flat fees)
-  const tuitionAnnual = pch * credits * 2 + rate.semFlat * 2;
-
-  // Housing annual
-  const housingAnnual = housing === 'oncampus'
-    ? (roomCost * 2) + (mealCost * 2)
-    : housing === 'offcampus'
-    ? rent + mealCost * 2
-    : mealCost * 2; // family = just meals if opted in
-
-  // Other annual
-  const otherAnnual = books * 2 + personal * 2 + transport + labFee + langFee;
-
-  // Aid — annual
-  const bfPct = +document.querySelector('input[name=bf]:checked').value / 100;
-  const baseTuitionForBF = RATES[campus].pch * credits * 2; // BF covers base pch, not OOS
-  const bfAid    = bfPct * baseTuitionForBF;
-  const prepaid  = +$('prepaid').value;
-  const pell     = +$('pell').value;
-  const merit    = +$('merit').value;
-  const otherAid = +$('other-aid').value;
-  const totalAidAnnual = bfAid + prepaid + pell + merit + otherAid;
-
-  const grossAnnual = tuitionAnnual + housingAnnual + otherAnnual;
-  const netAnnual   = Math.max(0, grossAnnual - totalAidAnnual);
-  const totalNet    = netAnnual * years;
-  const totalGross  = grossAnnual * years;
-  const totalAid    = totalAidAnnual * years;
-
-  // ── Update display ──────────────────────────────────────────
-  $('total-display').textContent = fmt(totalNet);
-  $('total-period').textContent  = `for ${years} year${years>1?'s':''}`;
-  $('per-year-display').textContent = fmt(netAnnual);
-  $('per-sem-display').textContent  = fmt(netAnnual / 2);
-
-  if (totalAid > 0) {
-    $('total-savings-banner').style.display = 'inline-flex';
-    $('savings-text').textContent = fmt(totalAid);
-  } else {
-    $('total-savings-banner').style.display = 'none';
+function model(s){
+  const C=s.campus==="main"?"main":"pc",lines=LINES[C],fl=s.res==="fl";
+  const base=sum(lines.map(l=>l[2])),rate=base+(fl?0:OOS[0][2]+OOS[1][2]),flat=sum(FLAT[C].map(f=>f[2]));
+  const bfRate=fl&&s.bf!=="none"?Math.round(sum(lines.filter(l=>l[0]!=="fac").map(l=>l[2]))*(s.bf==="fas"?1:.75)*100)/100:0;
+  let ppPool=fl?(s.pp==="4yr"?120:s.pp==="1yr"?30*s.ppn:0):0;
+  const ppRate=sum(lines.filter(l=>l[3]==="base"||(l[3]==="tdf"&&s.ppTdf)||(l[3]==="local"&&s.ppLocal)).map(l=>l[2]));
+  let dormSem=fl?s.dorm*2:0,bfPool=120,meritSem=8;
+  const mr=MERIT[s.merit],meritAmt=mr?mr[1]:0,waive=!fl&&(s.waiver||s.merit==="nm")?OOS_FEE:0;
+  const roomRate=ROOM[s.room][2],mealYr=MEAL[s.meal][3];
+  let rem=Math.max(0,Math.round(s.hours-s.earned)),y=0;const terms=[];
+  while(rem>0&&y<10){
+    y++;const e=s.esc?Math.pow(1.045,y-1):1,mode=y===1?s.h1:(s.h2==="same"?s.h1:s.h2);
+    const seq=[["Fall",s.load],["Spring",s.load]];if(s.summer>0)seq.push(["Summer",s.summer]);
+    for(const[name,ld]of seq){
+      if(rem<=0)break;
+      const cr=Math.min(ld,rem),su=name==="Summer",mo=su?3:4.5;rem-=cr;
+      const c={tuition:cr*rate+flat,housing:0,food:0,books:(s.books+s.lab)/2*cr/s.load,living:(s.trans+s.pers)*mo+(su?0:s.ins/2)},a={};
+      if(mode==="hall"){c.housing=(su?SUMMER_HALL:roomRate)*e;c.food=su?s.groc*mo:mealYr/2*e+s.extra*mo}
+      else if(mode==="off"){c.housing=su?0:(s.rent+s.util)*s.lease/2*e;c.food=s.groc*mo}
+      else c.food=s.groc*mo;
+      if(ppPool>0){const h=Math.min(cr,ppPool);ppPool-=h;a.pp=h*ppRate}
+      if(dormSem>0&&mode==="hall"&&!su){dormSem--;a.pp=(a.pp||0)+Math.min(roomRate,DORM_CREDIT)*e}
+      if(bfRate&&cr>=6&&bfPool>0){const h=Math.min(cr,bfPool);bfPool-=h;a.bf=h*bfRate}
+      if(meritAmt&&!su&&meritSem>0){meritSem--;a.merit=meritAmt}
+      if(s.merit==="nm"&&!fl&&y===1&&name==="Fall")a.merit=(a.merit||0)+2000;
+      if(waive)a.waiver=cr*waive;
+      if(!su){a.pell=s.pell/2;a.fsag=s.fsag/2;a.gift=s.gift/2}
+      terms.push({y,name,cr,c,a,loan:su?0:s.loan/2});
+    }
   }
-
-  // Category totals
-  $('bd-tuition').textContent = fmt(tuitionAnnual);
-  $('bd-housing').textContent = fmt(housingAnnual);
-  $('bd-other').textContent   = fmt(otherAnnual);
-  $('bd-aid').textContent     = `−${fmt(totalAidAnnual)}`;
-
-  // Tuition rows
-  const feeRows = FEE_BREAKDOWN_MAIN.map(f => ({
-    name: f.name + ' × ' + (credits*2) + ' hrs',
-    amt: f.amt * credits * 2
-  }));
-  if (residency === 'out') {
-    feeRows.push({ name: 'Out-of-State Fee × ' + (credits*2) + ' hrs', amt: OOS_SURCHARGE[campus] * credits * 2 });
-    feeRows.push({ name: 'Out-of-State FA Fee × ' + (credits*2) + ' hrs', amt: OOS_FA_FEE[campus] * credits * 2 });
-  }
-  if (rate.semFlat > 0) feeRows.push({ name: 'Student Facility Use Fee (flat × 2)', amt: rate.semFlat * 2 });
-  setRows('rows-tuition', feeRows);
-
-  // Housing rows
-  const housingRows = [];
-  if (housing === 'oncampus') {
-    housingRows.push({ name: 'Room (on-campus) × 2 semesters', amt: roomCost * 2 });
-    if (mealCost > 0) housingRows.push({ name: 'Meal plan × 2 semesters', amt: mealCost * 2 });
-  } else if (housing === 'offcampus') {
-    housingRows.push({ name: 'Rent (off-campus) × 10 months', amt: rent });
-    if (mealCost > 0) housingRows.push({ name: 'Meal plan × 2 semesters', amt: mealCost * 2 });
-  } else {
-    if (mealCost > 0) housingRows.push({ name: 'Meal plan × 2 semesters', amt: mealCost * 2 });
-    else housingRows.push({ name: 'Living with family — no housing cost', amt: 0 });
-  }
-  setRows('rows-housing', housingRows);
-
-  // Other rows
-  const otherRows = [
-    { name: 'Books & supplies × 2 semesters', amt: books * 2 },
-    { name: 'Personal / miscellaneous × 2 semesters', amt: personal * 2 },
-    { name: 'Transportation × 10 months', amt: transport },
-  ];
-  if (labFee)  otherRows.push({ name: 'Lab course fees (est.)', amt: labFee });
-  if (langFee) otherRows.push({ name: 'Language requirement', amt: langFee });
-  setRows('rows-other', otherRows);
-
-  // Aid rows
-  const aidRows = [];
-  if (bfAid > 0)    aidRows.push({ name: 'Bright Futures Scholarship', amt: bfAid,    credit: true });
-  if (prepaid > 0)  aidRows.push({ name: 'Florida Prepaid Plan', amt: prepaid,         credit: true });
-  if (pell > 0)     aidRows.push({ name: 'Federal Pell Grant', amt: pell,              credit: true });
-  if (merit > 0)    aidRows.push({ name: 'Institutional / Merit Award', amt: merit,    credit: true });
-  if (otherAid > 0) aidRows.push({ name: 'Other Aid (loans, work-study)', amt: otherAid, credit: true });
-  if (aidRows.length === 0) aidRows.push({ name: 'No aid entered', amt: 0 });
-  setRows('rows-aid', aidRows);
-
-  // ── Year-by-year table ──────────────────────────────────────
-  const tbody = $('year-table-body');
-  tbody.innerHTML = '';
-  let cumNet = 0;
-  for (let y = 1; y <= years; y++) {
-    const gross = grossAnnual;
-    const aid   = totalAidAnnual;
-    const net   = Math.max(0, gross - aid);
-    cumNet += net;
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>Year ${y}</td>
-      <td>${fmt(gross)}</td>
-      <td class="credit">−${fmt(aid)}</td>
-      <td>${fmt(net)}</td>`;
-    tbody.appendChild(tr);
-  }
-  const totRow = document.createElement('tr');
-  totRow.className = 'total-row';
-  totRow.innerHTML = `
-    <td>Total (${years} yr)</td>
-    <td>${fmt(totalGross)}</td>
-    <td class="credit">−${fmt(totalAid)}</td>
-    <td>${fmt(totalNet)}</td>`;
-  tbody.appendChild(totRow);
-
-  // ── Aid slider displays ─────────────────────────────────────
-  $('bf-display').textContent      = fmt(bfAid);
-  $('prepaid-display').textContent  = fmt(+$('prepaid').value);
-  $('pell-display').textContent     = fmt(+$('pell').value);
-  $('merit-display').textContent    = fmt(+$('merit').value);
-  $('other-display').textContent    = fmt(+$('other-aid').value);
+  const T={cost:0,aid:0,loan:0,cat:{},src:{}};
+  for(const t of terms){for(const k in t.c){T.cat[k]=(T.cat[k]||0)+t.c[k];T.cost+=t.c[k]}for(const k in t.a){T.src[k]=(T.src[k]||0)+t.a[k];T.aid+=t.a[k]}T.loan+=t.loan}
+  T.net=Math.max(0,T.cost-T.aid);T.oop=Math.max(0,T.net-T.loan);
+  return{terms,years:y,rate,flat,bfRate,ppRate,C,lines,T};
 }
 
-// ── Housing toggle visibility ─────────────────────────────────
-function updateHousingVisibility() {
-  const v = document.querySelector('input[name=housing]:checked').value;
-  $('room-field').style.display      = v === 'oncampus'  ? '' : 'none';
-  $('offcampus-field').style.display = v === 'offcampus' ? '' : 'none';
+let view="total",R,S;
+function render(){
+  S=read();const fl=S.res==="fl";
+  /* dependent controls */
+  for(const id of["bf-fms","bf-fas"])$(id).disabled=!fl;
+  if(!fl&&S.bf!=="none"){$("bf-no").checked=true;S.bf="none"}
+  $("bfHint").textContent=fl?"Paid per credit hour for up to 120 hours, at least 6 credits a term.":"Bright Futures is for Florida residents only.";
+  $("pp").disabled=$("dorm").disabled=!fl;
+  for(const o of $("merit").options){o.disabled=(o.value==="vires"||o.value==="mores")&&!fl||o.value==="nm"&&fl}
+  if($("merit").selectedOptions[0].disabled){$("merit").value="none";S.merit="none"}
+  $("meritHint").textContent=S.merit==="nm"?"Out-of-state tuition waiver, $2,000 a semester and a one-time $2,000 stipend":S.merit==="pres"?"Includes Vires. Pair it with the out-of-state waiver if you have one.":fl?"Renewable for 8 fall and spring semesters":"Vires and Mores are for Florida residents";
+  $("waiverBox").hidden=fl;
+  $("ppnBox").hidden=S.pp!=="1yr";$("ppAdd").hidden=S.pp==="none"||!fl;
+  const modes=[S.h1,S.h2==="same"?S.h1:S.h2];
+  $("hallBox").hidden=!modes.includes("hall");$("offBox").hidden=!modes.includes("off");
+  $("mealBox").hidden=$("extraBox").hidden=!modes.includes("hall");
+  $("grocBox").hidden=!modes.some(m=>m!=="hall")&&S.summer===0;
+  $("loadOut").textContent=S.load;
+  $("majorHint").textContent=S.mj?[S.mj.major?`Major coursework: ${S.mj.major} hours.`:"",`Degree total: ${S.mj.hoursNote||S.mj.hours+" hours"}.`,S.mj.campus==="pc"?"Offered through FSU Panama City and online.":""].filter(Boolean).join(" "):"Most bachelor's degrees take 120 hours.";
+
+  R=model(S);const T=R.T;
+  const div=view==="total"?1:view==="year"?Math.max(1,R.years):Math.max(1,R.terms.length);
+  const vw={total:"for your whole degree",year:"a year, on average",term:"a term, on average"}[view];
+  $("big").textContent=usd(T.net/div);
+  $("sub").innerHTML=R.terms.length?`${usd(T.cost/div)} cost of attendance, minus <b>${usd(T.aid/div)}</b> in grants and scholarships, ${vw}`:"You already have the hours this degree needs.";
+  const nSum=R.terms.filter(t=>t.name==="Summer").length,nFS=R.terms.length-nSum;
+  $("span").textContent=R.terms.length?`${nFS} semesters${nSum?` and ${nSum} summer${nSum>1?"s":""}`:""}, ${R.years} year${R.years>1?"s":""} to graduate`:"Nothing left to pay";
+  $("bar").innerHTML=CATS.map(c=>`<i style="width:${T.cost?(T.cat[c[0]]||0)/T.cost*100:0}%;background:var(${c[2]})"></i>`).join("");
+  $("legend").innerHTML=CATS.filter(c=>T.cat[c[0]]>0.5).map(c=>`<li><s style="background:var(${c[2]})"></s><span>${c[1]}<em>${Math.round(T.cat[c[0]]/T.cost*100)}%</em></span><b>${usd(T.cat[c[0]]/div)}</b></li>`).join("");
+  const aidRows=AIDS.filter(a=>T.src[a[0]]>0.5).map(a=>`<div class="aid"><span>${a[0]==="merit"&&MERIT[S.merit]?MERIT[S.merit][0]:a[1]}</span><b>${usd(-T.src[a[0]]/div)}</b></div>`).join("");
+  $("tot").innerHTML=`<div><span>Cost of attendance</span><b>${usd(T.cost/div)}</b></div>${aidRows}<div class="net"><span>Net price</span><b>${usd(T.net/div)}</b></div>`+(T.loan>0?`<div><span>Paid with loans</span><b>${usd(-Math.min(T.loan,T.net)/div)}</b></div><div class="net"><span>Out of pocket</span><b>${usd(T.oop/div)}</b></div>`:"");
+  const share=T.cost?Math.min(1,T.aid/T.cost):0;
+  $("aidfill").style.width=share*100+"%";
+  $("aidlbl").textContent=T.aid>0?`Grants and scholarships cover ${Math.round(share*100)}% of your cost.`+(T.aid>T.cost?` They exceed it by ${usd(T.aid-T.cost)}.`:""):"Add aid below to see how much of your cost it covers.";
+  $("dockAmt").textContent=usd(T.net/div);$("dockLbl").textContent="Net price "+vw;
+  insights(T);table();bill();save();
 }
 
-// ── Share link ────────────────────────────────────────────────
-function copyShareLink() {
-  const p = new URLSearchParams({
-    major:    $('major').value,
-    campus:   $('campus').value,
-    res:      $('residency').value,
-    creds:    $('credits').value,
-    years:    $('years').value,
-    housing:  document.querySelector('input[name=housing]:checked').value,
-    room:     $('room').value,
-    rent:     $('rent').value,
-    meal:     $('mealplan').value,
-    books:    $('books').value,
-    personal: $('personal').value,
-    transport:$('transport').value,
-    bf:       document.querySelector('input[name=bf]:checked').value,
-    prepaid:  $('prepaid').value,
-    pell:     $('pell').value,
-    merit:    $('merit').value,
-    other:    $('other-aid').value,
-  });
-  const url = window.location.href.split('?')[0] + '?' + p.toString();
-  navigator.clipboard.writeText(url).then(() => {
-    const btn = document.querySelector('.btn-secondary');
-    const orig = btn.textContent;
-    btn.textContent = 'Link copied!';
-    setTimeout(() => { btn.textContent = orig; }, 2000);
-  });
+function insights(T){
+  const out=[];
+  if(S.load<15&&R.terms.length){const alt=model({...S,load:15});const d=T.net-alt.T.net;if(alt.years<R.years&&d>0)out.push(["",`Taking 15 credits a term instead of ${S.load} finishes in ${alt.years} year${alt.years>1?"s":""} instead of ${R.years} and saves about ${usd(d)}.`])}
+  if(S.mj&&S.mj.closed)out.push(["warn",`${S.mj.name} isn't admitting new students as of Fall 2026.`]);
+  if(S.hours>120)out.push(["warn",`This degree takes ${S.hours} hours, ${S.hours-120} more than the usual 120. That's about ${usd((S.hours-120)*R.rate)} in extra tuition and fees.`]);
+  if(S.mj&&S.mj.combined)out.push(["warn",`This is a combined bachelor's and master's path (${S.mj.combined} hours). Only the bachelor's hours are counted here; graduate credits bill at $479.32 an hour.`]);
+  if(S.res==="oos"&&!(S.waiver||S.merit==="nm")&&R.terms.length){const cr=sum(R.terms.map(t=>t.cr));out.push(["warn",`Out-of-state fees add $639.52 to every credit hour, about ${usd(cr*639.52)} over your degree.`])}
+  if(S.bf!=="none"&&S.hours-S.earned>120)out.push(["warn","Bright Futures stops after 120 funded hours, so your last credits are on you."]);
+  if(R.T.loan>R.T.net&&R.T.loan>0)out.push(["warn",`You'd borrow ${usd(R.T.loan-R.T.net)} more than your net price. Borrow only what you need.`]);
+  $("notes").innerHTML=out.map(o=>`<p class="${o[0]}">${esc(o[1])}</p>`).join("");
 }
 
-// ── URL param restore ─────────────────────────────────────────
-function restoreFromURL() {
-  const p = new URLSearchParams(window.location.search);
-  if (!p.has('campus')) return;
-  const setVal = (id, val) => { const el = $(id); if (el && val) el.value = val; };
-  setVal('major',     p.get('major'));
-  setVal('campus',    p.get('campus'));
-  setVal('residency', p.get('res'));
-  setVal('credits',   p.get('creds'));
-  setVal('years',     p.get('years'));
-  const h = p.get('housing');
-  if (h) { const el = document.querySelector(`input[name=housing][value="${h}"]`); if (el) el.checked = true; }
-  setVal('room',      p.get('room'));
-  setVal('rent',      p.get('rent'));
-  setVal('mealplan',  p.get('meal'));
-  setVal('books',     p.get('books'));
-  setVal('personal',  p.get('personal'));
-  setVal('transport', p.get('transport'));
-  const bf = p.get('bf');
-  if (bf) { const el = document.querySelector(`input[name=bf][value="${bf}"]`); if (el) el.checked = true; }
-  setVal('prepaid',   p.get('prepaid'));
-  setVal('pell',      p.get('pell'));
-  setVal('merit',     p.get('merit'));
-  setVal('other-aid', p.get('other'));
+function table(){
+  const ys=[];for(const t of R.terms){(ys[t.y-1]||(ys[t.y-1]={y:t.y,names:[],cr:0,cost:0,aid:0,loan:0}));const r=ys[t.y-1];r.names.push(t.name);r.cr+=t.cr;r.cost+=sum(Object.values(t.c));r.aid+=sum(Object.values(t.a));r.loan+=t.loan}
+  const row=(r,lbl)=>{const net=Math.max(0,r.cost-r.aid);return`<td>${lbl}</td><td>${r.names?esc(r.names.join(", ")):""}</td><td class="n">${r.cr}</td><td class="n">${usd(r.cost)}</td><td class="n ag">${r.aid?usd(-r.aid):"$0"}</td><td class="n"><b>${usd(net)}</b></td><td class="n">${usd(r.loan)}</td><td class="n">${usd(Math.max(0,net-r.loan))}</td>`};
+  $("years").tBodies[0].innerHTML=ys.map(r=>`<tr>${row(r,"Year "+r.y)}</tr>`).join("")||`<tr><td colspan="8">You already have the hours this degree needs.</td></tr>`;
+  const T=R.T;$("years").tFoot.innerHTML=ys.length?`<tr>${row({cr:sum(ys.map(r=>r.cr)),cost:T.cost,aid:T.aid,loan:T.loan},"Total")}</tr>`:"";
+  $("yearsLead").textContent=S.esc?"Housing, dining and rent rise 4.5% a year in this projection. Tuition and fees stay at 2026–27 rates.":"Every year is priced at 2026–27 rates.";
 }
 
-// ── Event wiring ──────────────────────────────────────────────
-document.querySelectorAll('select, input').forEach(el => {
-  el.addEventListener('change', () => { updateHousingVisibility(); calc(); });
-  if (el.type === 'number' || el.type === 'range') {
-    el.addEventListener('input', () => { updateHousingVisibility(); calc(); });
-  }
-});
+function bill(){
+  const fl=S.res==="fl",L=S.load,cov=k=>k==="fac"?'<span class="no">Not covered</span>':'<span class="yes">Covered</span>';
+  const rows=R.lines.map(l=>`<tr><td>${l[1]}<span class="p">${PURPOSE[l[0]]}</span></td><td class="n">${usd2(l[2])}</td><td class="n">${usd2(l[2]*L)}</td><td>${fl?cov(l[0]):'<span class="no">—</span>'}</td><td>${fl&&l[3]?'<span class="yes">'+PP_LABEL[l[3]]+"</span>":'<span class="no">Not covered</span>'}</td></tr>`);
+  for(const f of FLAT[R.C])rows.push(`<tr><td>${f[0]}<span class="p">${f[1]}</span></td><td class="n">—</td><td class="n">${usd2(f[2])}</td><td><span class="no">Not covered</span></td><td><span class="no">Not covered</span></td></tr>`);
+  if(!fl)for(const o of OOS)rows.push(`<tr><td>${o[0]}<span class="p">${o[1]}</span></td><td class="n">${usd2(o[2])}</td><td class="n">${usd2(o[2]*L)}</td><td><span class="no">—</span></td><td><span class="no">—</span></td></tr>`);
+  $("bill").tBodies[0].innerHTML=rows.join("");
+  $("bill").tFoot.innerHTML=`<tr><td>Total</td><td class="n">${usd2(R.rate)}</td><td class="n">${usd2(R.rate*L+R.flat)}</td><td colspan="2">${fl&&R.bfRate?usd2(R.bfRate)+" an hour from Bright Futures":""}</td></tr>`;
+  $("billTermH").textContent=`Per term at ${L} credits`;
+  const where={main:"Tallahassee",pc:"Panama City",online:"online"}[S.campus];
+  $("billLead").textContent=`What FSU charges ${fl?"a Florida resident":"an out-of-state student"} taking classes ${S.campus==="online"?"":"in "}${where}, line by line, and which lines Bright Futures and Florida Prepaid pay.`;
+}
 
-restoreFromURL();
-updateHousingVisibility();
-calc();
+/* persistence and sharing */
+const KEY="fsu-true-cost-v2";
+function state(){const o={};for(const el of F.elements){if(!el.name)continue;if(el.type==="radio"){if(el.checked)o[el.name]=el.value}else if(el.type==="checkbox")o[el.name]=el.checked?1:0;else o[el.name]=el.value}o.view=view;return o}
+function apply(o){if(!o)return;for(const el of F.elements){if(!el.name||!(el.name in o))continue;if(el.type==="radio")el.checked=el.value===String(o[el.name]);else if(el.type==="checkbox")el.checked=!!+o[el.name];else el.value=o[el.name]}if(o.view)setView(o.view,false)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
+function setView(v,go=true){view=v;for(const b of document.querySelectorAll(".view button"))b.setAttribute("aria-pressed",b.dataset.v===v);if(go)render()}
+function toast(t){$("toast").textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").textContent="",2500)}
+async function copy(text,ok){try{await navigator.clipboard.writeText(text);toast(ok)}catch(e){toast("Copy didn't work here. Select and copy from the address bar instead.")}}
+
+$("copyLink").addEventListener("click",()=>{const u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("e",btoa(unescape(encodeURIComponent(JSON.stringify(state())))));copy(u.toString(),"Link copied")});
+$("copySum").addEventListener("click",()=>{const T=R.T,lines=[`FSU True Cost estimate: ${S.mj?S.mj.name:"Undeclared"}, ${S.res==="fl"?"Florida resident":"out of state"}`,`${R.terms.length} terms over ${R.years} years`,...CATS.filter(c=>T.cat[c[0]]>0.5).map(c=>`${c[1]}: ${usd(T.cat[c[0]])}`),`Cost of attendance: ${usd(T.cost)}`,...AIDS.filter(a=>T.src[a[0]]>0.5).map(a=>`${a[1]}: ${usd(-T.src[a[0]])}`),`Net price: ${usd(T.net)}`];if(T.loan)lines.push(`Loans: ${usd(T.loan)}`,`Out of pocket: ${usd(T.oop)}`);copy(lines.join("\n"),"Summary copied")});
+$("reset").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}const u=new URL(location.href);u.search="";location.href=u.toString()});
+for(const b of document.querySelectorAll(".view button"))b.addEventListener("click",()=>setView(b.dataset.v));
+$("major").addEventListener("change",()=>{const m=MAJORS.find(x=>x.id===$("major").value);$("hours").value=m?m.hours:120;if(m&&m.campus)F.querySelector('input[name=campus][value=pc]').checked=true;render()});
+F.addEventListener("input",render);F.addEventListener("change",render);
+$("dockBtn").addEventListener("click",()=>$("stmt").scrollIntoView({behavior:"smooth",block:"start"}));
+const io=new IntersectionObserver(es=>{for(const e of es)$("dock").classList.toggle("on",!e.isIntersecting)},{threshold:0});
+io.observe($("stmt"));
+
+let init=null;
+try{const p=new URLSearchParams(location.search).get("e");if(p)init=JSON.parse(decodeURIComponent(escape(atob(p))))}catch(e){}
+if(!init)try{init=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+apply(init);
+render();
+}
 </script>
 </body>
 </html>
